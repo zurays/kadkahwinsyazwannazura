@@ -814,7 +814,7 @@ function gate(next){let ok=false;try{ok=sessionStorage.getItem("wed_admin")==="1
 let opened=false,cdT;
 function route(){const h=location.hash.slice(1);document.body.classList.toggle("adm-on",h==="admin"||h.startsWith("admin/")||h==="checkin");clearInterval(cdT);clearInterval(pollT);scrollTo(0,0);
  /* Admin shows the desktop layout on every device: phones render it at desktop width (pinch to zoom) */
- {const vp=document.querySelector('meta[name=viewport]'),adm=h==="admin"||h.startsWith("admin/"),want=adm&&Math.min(screen.width,screen.height)<480?"width=480, viewport-fit=cover":"width=device-width, initial-scale=1, viewport-fit=cover";if(vp&&vp.content!==want)vp.content=want}
+ {const vp=document.querySelector('meta[name=viewport]'),adm=h==="admin"||h.startsWith("admin/")||h==="checkin",want=adm&&Math.min(screen.width,screen.height)<480?"width=480, viewport-fit=cover":"width=device-width, initial-scale=1, viewport-fit=cover";if(vp&&vp.content!==want)vp.content=want}
  if(h==="admin"||h.startsWith("admin/")||h==="checkin"){$("#intro").style.display="none";$("#main").classList.remove("show");$("#mus").style.display="none";music(false);document.body.classList.remove("lock");const t=$("#tool");t.style.display="block";gate(h==="checkin"?checkin:admin);return}
  $("#tool").style.display="none";invite()}
 addEventListener("hashchange",route);
