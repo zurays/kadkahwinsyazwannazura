@@ -549,11 +549,18 @@ body.adm-on .modal .fm-add .inp{background:rgba(118,118,128,.12);padding:.5rem .
  #tool .ad-g-act{flex-wrap:wrap;gap:.4rem}
  #tool .ad-g.sub{margin-left:calc(var(--d,1) * .9rem)!important}
  .ly-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
- .ly-scroll .ly-floor{min-width:680px}
  #tool .ad-h-row{flex-wrap:wrap}
  .ly-ebar{position:sticky;top:0;z-index:15}
  .ly-swipe{display:inline;flex-basis:100%}
 }
+
+.ly-zwrap{min-width:0;display:flex;flex-direction:column;gap:.4rem}
+.ly-zoom{align-self:flex-end;display:inline-flex;align-items:center;gap:2px;background:rgba(118,118,128,.12);border-radius:9px;padding:2px}
+.ly-zoom button{border:0;background:none;font:600 .9rem/1 -apple-system,system-ui,sans-serif;color:#007aff;padding:.35rem .65rem;border-radius:7px;cursor:pointer}
+.ly-zoom button:hover{background:#fff}
+.ly-zoom span{font:600 .78rem -apple-system,system-ui,sans-serif;color:#3c3c43;min-width:2.8rem;text-align:center}
+.ly-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+.ly-scroll .ly-floor{width:calc(var(--lz,1) * 100%)}
 </style>
 </head>
 <body class="lock">
@@ -903,7 +910,7 @@ const ADM_BM={
 "Number of guests added in each category. Click a row to see those guests in the list below. Drag ⠿ to change the order.":"Bilangan tetamu dalam setiap kategori. Klik baris untuk melihat tetamu tersebut dalam senarai di bawah. Seret ⠿ untuk menukar susunan.",
 "Or drag the ◢ corner of the selected item to resize it.":"Atau tarik penjuru ◢ pada item yang dipilih untuk ubah saiz.",
 "Tap ✎ Edit layout to change":"Tekan ✎ Edit susun atur untuk menukar",
-"On a phone, swipe the plan sideways to see all of it.":"Di telefon, leret pelan ke kiri/kanan untuk melihat semuanya.","Name shown on the card & in the message":"Nama yang dipaparkan pada kad & dalam mesej","Leave empty to use the category name. E.g. type “Keluarga Nahrawi”.":"Biarkan kosong untuk guna nama kategori. Cth. taip “Keluarga Nahrawi”."
+"Use ＋ to zoom in, then swipe the plan to move around.":"Tekan ＋ untuk zum, kemudian leret pelan untuk bergerak.","Fit":"Muat","Zoom":"Zum","Name shown on the card & in the message":"Nama yang dipaparkan pada kad & dalam mesej","Leave empty to use the category name. E.g. type “Keluarga Nahrawi”.":"Biarkan kosong untuk guna nama kategori. Cth. taip “Keluarga Nahrawi”."
 };
 const ADM_BM_RX=[
 [/^Showing (\d+) of (\d+) guests$/,"Memaparkan $1 daripada $2 tetamu"],[/^(\d+) guests ·$/,"$1 tetamu ·"],[/^(\d+) guests$/,"$1 tetamu"],[/^✓ (\d+) sent$/,"✓ $1 dihantar"],[/^· (\d+) not sent yet$/,"· $1 belum dihantar"],
@@ -1078,8 +1085,8 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
    ${LG.map((gl,gi)=>`<div class="ly-add"><span class="ly-gl-t">${gl}</span><div class="ly-btns">${Object.entries(LT).filter(([k,v])=>v.g===gi).map(([k,v])=>`<button type="button" class="btn ghost sm" data-add="${k}">+ ${v.l}</button>`).join("")}</div></div>`).join("")}
    <div class="ly-add"><button type="button" class="btn sm" id="lygen">Auto-create tables</button><button type="button" class="btn ghost sm" id="lyimp">Add tables from guest list</button><button type="button" class="btn ghost sm" id="lyclr">Clear plan</button></div>
   </div>
-  <div class="ly-wrap"><div class="ly-scroll"><div class="ly-floor" id="floor" aria-label="Floor plan"></div></div><div id="lypanel" class="ad-card ly-panel"></div></div>
-  <p class="ly-szbar"><span id="lysz"></span><span>Drag the corner or edge of the plan (⇲) to add more space.</span><span class="ly-swipe">On a phone, swipe the plan sideways to see all of it.</span><button type="button" class="ad-link" id="lyszr">Reset size</button></p>
+  <div class="ly-wrap"><div class="ly-zwrap"><div class="ly-zoom" role="group" aria-label="Zoom"><button type="button" data-z="-">－</button><span id="lyzv">100%</span><button type="button" data-z="+">＋</button><button type="button" data-z="0">Fit</button></div><div class="ly-scroll" id="lyscroll"><div class="ly-floor" id="floor" aria-label="Floor plan"></div></div></div><div id="lypanel" class="ad-card ly-panel"></div></div>
+  <p class="ly-szbar"><span id="lysz"></span><span>Drag the corner or edge of the plan (⇲) to add more space.</span><span class="ly-swipe">Use ＋ to zoom in, then swipe the plan to move around.</span><button type="button" class="ad-link" id="lyszr">Reset size</button></p>
  <p class="ly-legend"><span class="lg ok"></span>Seats available <span class="lg full"></span>Full <span class="lg over"></span>Over capacity <span class="ly-lnote">How pax is counted: attending guests use their RSVP answer; guests with no reply yet use their pax limit.</span></p>
  </section>
  <section class="ad-sec" id="tprint"><h2 class="ad-h">Guests by table <button type="button" class="btn ghost sm" id="prt" style="margin-left:auto">Print table list</button></h2><div id="tlist" class="tl-grid"></div></section>`;
@@ -1199,7 +1206,8 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
   const un=guests.filter(g=>g.status!=="no"&&!g.table).sort((a,b)=>a.name.localeCompare(b.name));
   $("#tlist").innerHTML=cards+`<div class="ad-card tl-c tl-un"><div class="tl-h"><b>No table yet</b><span>${un.length} guests · ${un.reduce((t,g)=>t+expPax(g),0)} pax</span></div>${un.length?`<div class="tl-ul">${un.map(g=>`<div class="ly-gr" data-id="${esc(g.id)}"><span><b>${esc(g.name)}</b><small>${expPax(g)} pax${g.side?" · "+sideName(g.side):""}</small></span><select class="inp tl-s" aria-label="Table for ${esc(g.name)}"><option value="">Choose table…</option>${names.map(t=>`<option>${esc(t)}</option>`).join("")}</select></div>`).join("")}</div>`:`<p class="ad-note" style="margin:.4rem 0 0">Every guest has a table. 🎉</p>`}</div>`;
   $$(".tl-s").forEach(s=>s.onchange=async e=>{const g=guests.find(x=>x.id===e.target.closest(".ly-gr").dataset.id);if(!g||!e.target.value)return;try{await act("table",{name:g.name,table:e.target.value});toast(g.name+" → "+e.target.value)}catch(err){toast("Error: "+err.message)}drawMeja()})}
- function drawMeja(){oldBanner();drawBar();setTimeout(()=>{if(!lyEdit())$$("#lyf input").forEach(i=>{i.disabled=true;i.title=admTr("Tap ✎ Edit layout to change")})},0);
+ const lyZoom=()=>{const z=window.__lz||1,sc=$("#lyscroll"),v=$("#lyzv");if(sc)sc.style.setProperty("--lz",z);if(v)v.textContent=Math.round(z*100)+"%"};
+ function drawMeja(){oldBanner();drawBar();lyZoom();setTimeout(()=>{if(!lyEdit())$$("#lyf input").forEach(i=>{i.disabled=true;i.title=admTr("Tap ✎ Edit layout to change")})},0);
   const lo=$("#lyold");if(lo)lo.innerHTML=REMOTE()&&(window.__sv||0)<4?`<div class="ad-old">The Google Sheet script does not support floor plans yet, so this plan is saved in <b>this browser only</b>. Update <b>Code.gs</b> (Deploy &gt; Manage deployments &gt; Edit &gt; New version) so the plan is shared with all admins.</div>`:"";
   drawFloor();drawPanel();drawTList()}
 
@@ -1216,6 +1224,8 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
    if(type==="round"){const ex=L().items.find(i=>i.type==="round"&&/\d+$/.test(i.name)),pre=ex?ex.name.replace(/\d+$/,""):"Meja ";let k=L().items.filter(i=>i.type==="round").length+1;while(L().items.some(i=>i.name===pre+k))k++;name=pre+k}
    else{const b=t.base||t.l.replace(/ \(.*\)$/,"");name=b;let k=2;while(L().items.some(i=>i.name===name))name=b+" "+(k++)}
    const it={id:uid(),type,name,seats:t.table?t.seats:0,x:50+((n%5)-2)*5,y:50+((Math.floor(n/5)%3)-1)*8,...extra};L().items.push(it);return it};
+  $$(".ly-zoom button").forEach(b=>b.onclick=()=>{const sc=$("#lyscroll"),z0=window.__lz||1,d=b.dataset.z;let z=d==="+"?Math.min(3,z0+.5):d==="-"?Math.max(1,z0-.5):1;
+   const cx=sc?(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth:.5;window.__lz=z;lyZoom();if(sc)sc.scrollLeft=cx*sc.scrollWidth-sc.clientWidth/2});
   $$("[data-add]").forEach(b=>b.onclick=()=>{const it=addItem(b.dataset.add);sel=it.id;lyCommit();drawMeja()});
   $("#lyclr").onclick=()=>{if(!L().items.length)return;if(confirm("Clear the whole plan? Guests will keep their table names.")){L().items=[];sel=null;lyCommit();drawMeja()}};
   $("#lyimp").onclick=()=>{const have=new Set(L().items.map(i=>i.name)),miss=[...new Set(guests.map(g=>g.table).filter(t=>t&&!have.has(t)))].sort(natSort);
