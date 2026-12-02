@@ -561,6 +561,17 @@ body.adm-on .modal .fm-add .inp{background:rgba(118,118,128,.12);padding:.5rem .
 .ly-zoom span{font:600 .78rem -apple-system,system-ui,sans-serif;color:#3c3c43;min-width:2.8rem;text-align:center}
 .ly-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
 .ly-scroll .ly-floor{width:calc(var(--lz,1) * 100%)}
+
+.ci-top{display:flex;gap:.5rem;align-items:stretch}.ci-top .inp{flex:1;min-width:0}.ci-top .btn{white-space:nowrap}
+.ci-where{display:block;margin:.35rem 0 0 auto;border:0;background:rgba(0,122,255,.1);color:#007aff;font:600 .82rem -apple-system,system-ui,sans-serif;padding:.35rem .7rem;border-radius:999px;cursor:pointer}
+.ci-plan{overflow:auto;max-height:70vh;border-radius:14px;background:#fff}
+.ci-plan .ly-floor{width:100%;min-width:560px;position:relative;container-type:inline-size;background-color:#fff;background-image:radial-gradient(rgba(60,60,67,.18) 1px,transparent 1.2px);border:0}
+.ci-plan .ly-it{cursor:default}
+.ci-plan .ci-dim{opacity:.35}
+.ci-plan .ci-hit{z-index:5;opacity:1;border-color:#ff3b30!important;background:#ffecea!important;box-shadow:0 0 0 4px rgba(255,59,48,.35);animation:ciPulse 1.2s ease-in-out infinite}
+@keyframes ciPulse{50%{box-shadow:0 0 0 12px rgba(255,59,48,.15)}}
+body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-width:min(900px,96vw);width:96vw}
+.tgt-ed{border:0;background:rgba(0,122,255,.1)!important;color:#007aff!important;border-radius:6px;padding:0 .35rem;font-size:.8rem;cursor:pointer;margin-left:.2rem}
 </style>
 </head>
 <body class="lock">
@@ -886,6 +897,9 @@ function thanks(g,grp){const y=g.status==="yes";
 /* ===== Admin ===== */
 /* Shared header for Admin and Check-in: title, connection status and page tabs */
 /* ===== Admin language (English / Bahasa Melayu) — admin pages only ===== */
+const targetPax=()=>{try{const v=+getLayout().target;if(v>0)return v}catch(e){}return CFG.targetPax};
+async function editTarget(){const cur=targetPax(),v=prompt(admTr("Expected number of guests (pax) for the wedding:"),cur);if(v===null)return;const n=Math.round(+String(v).replace(/[^\d]/g,""));
+ if(!n||n<1){toast(admTr("Please enter a number"));return}const L=getLayout();L.target=n;saveLayout();toast(admTr("Target updated to")+" "+n+" pax");if(typeof refresh==="function")refresh()}
 const ADM_BM={
 "Guest Management":"Pengurusan Tetamu","Guest Check-in":"Check-in Tetamu","Syazwan & Nazura Wedding · Sunday, 29 August 2027":"Walimatulurus Syazwan & Nazura · Ahad, 29 OGOS 2027",
 "Check-in ↗":"Check-in ↗","View card":"Lihat kad","Log out":"Log keluar","Log in":"Log masuk","Back to the invitation":"Kembali ke kad jemputan","Please enter the admin password to continue.":"Sila masukkan kata laluan admin untuk meneruskan.","Password":"Kata laluan","Show password":"Tunjuk kata laluan","Hide password":"Sembunyi kata laluan","Wrong password.":"Kata laluan salah.",
@@ -910,7 +924,7 @@ const ADM_BM={
 "Number of guests added in each category. Click a row to see those guests in the list below. Drag ⠿ to change the order.":"Bilangan tetamu dalam setiap kategori. Klik baris untuk melihat tetamu tersebut dalam senarai di bawah. Seret ⠿ untuk menukar susunan.",
 "Or drag the ◢ corner of the selected item to resize it.":"Atau tarik penjuru ◢ pada item yang dipilih untuk ubah saiz.",
 "Tap ✎ Edit layout to change":"Tekan ✎ Edit susun atur untuk menukar",
-"Use ＋ to zoom in, then swipe the plan to move around.":"Tekan ＋ untuk zum, kemudian leret pelan untuk bergerak.","Fit":"Muat","Zoom":"Zum","Name shown on the card & in the message":"Nama yang dipaparkan pada kad & dalam mesej","Leave empty to use the category name. E.g. type “Keluarga Nahrawi”.":"Biarkan kosong untuk guna nama kategori. Cth. taip “Keluarga Nahrawi”."
+"Use ＋ to zoom in, then swipe the plan to move around.":"Tekan ＋ untuk zum, kemudian leret pelan untuk bergerak.","Fit":"Muat","Zoom":"Zum","🗺 Floor plan":"🗺 Pelan dewan","📍 Show on plan":"📍 Tunjuk di pelan","Floor plan":"Pelan dewan","The table is highlighted on the plan.":"Meja ditanda pada pelan.","Hall layout":"Susun atur dewan","No floor plan yet.":"Belum ada pelan dewan.","Expected number of guests (pax) for the wedding:":"Jangkaan jumlah tetamu (pax) untuk majlis:","Please enter a number":"Sila masukkan nombor","Target updated to":"Sasaran dikemas kini kepada","Change the expected number of guests":"Tukar jangkaan jumlah tetamu","Name shown on the card & in the message":"Nama yang dipaparkan pada kad & dalam mesej","Leave empty to use the category name. E.g. type “Keluarga Nahrawi”.":"Biarkan kosong untuk guna nama kategori. Cth. taip “Keluarga Nahrawi”."
 };
 const ADM_BM_RX=[
 [/^Showing (\d+) of (\d+) guests$/,"Memaparkan $1 daripada $2 tetamu"],[/^(\d+) guests ·$/,"$1 tetamu ·"],[/^(\d+) guests$/,"$1 tetamu"],[/^✓ (\d+) sent$/,"✓ $1 dihantar"],[/^· (\d+) not sent yet$/,"· $1 belum dihantar"],
@@ -926,7 +940,7 @@ const ADM_BM_RX=[
 [/^✓ (.+) added\. Invitation message & link copied\.$/,"✓ $1 ditambah. Mesej jemputan & pautan disalin."],[/^Invitation message for (.+) copied$/,"Mesej jemputan $1 disalin"],[/^Message for (.+) copied$/,"Mesej $1 disalin"],[/^Table for (.+) saved$/,"Meja $1 disimpan"],[/^(.+) updated$/,"$1 dikemas kini"],
 [/^✓ (.+) added under (.+)$/,"✓ $1 ditambah di bawah $2"],[/^✓ (.+) is now under (.+)$/,"✓ $1 kini di bawah $2"],[/^(.+) removed from this family$/,"$1 dikeluarkan dari keluarga ini"],[/^Adding a family member of (.+)$/,"Menambah ahli keluarga $1"],
 [/^Category renamed to "(.+)"(.*)$/,"Kategori ditukar kepada \"$1\"$2"],[/^Category "(.+)" deleted(.*)$/,"Kategori \"$1\" dipadam$2"],[/^ · (\d+) guest\(s\) updated$/," · $1 tetamu dikemas kini"],[/^(.+) checked in$/,"$1 telah check in"],[/^(.+) → (.+)$/,"$1 → $2"],
-[/^Error: (.+)$/,"Ralat: $1"],[/^Could not load data: (.+)$/,"Gagal memuatkan data: $1"],[/^Could not save: (.+)$/,"Gagal disimpan: $1"],
+[/^(.+) · The table is highlighted on the plan\.$/,"$1 · Meja ditanda pada pelan."],[/^“(.+)” is not on the floor plan yet\.$/,"“$1” belum ada pada pelan dewan."],[/^Error: (.+)$/,"Ralat: $1"],[/^Could not load data: (.+)$/,"Gagal memuatkan data: $1"],[/^Could not save: (.+)$/,"Gagal disimpan: $1"],
 [/^New names: pax follows the last one you entered, with the same side and category as (.+)\. Names already on the list keep their own pax \(shown when you pick them\); change the number before tapping \+ Add if needed\. Every value can still be changed later with Edit\.$/,"Nama baharu: pax ikut nombor terakhir yang dimasukkan, dengan pihak dan kategori sama seperti $1. Nama yang sudah ada kekal dengan pax sendiri (dipaparkan apabila dipilih); tukar nombor sebelum tekan + Tambah jika perlu. Semua boleh diubah kemudian dengan Edit."],
 /* confirm / prompt texts */
 [/^Delete ([\s\S]+) from the guest list\?\nThis cannot be undone\.$/,"Padam $1 daripada senarai tetamu?\nTindakan ini tidak boleh dibatalkan."],[/^Rename category:$/,"Namakan semula kategori:"],[/^Discard all changes since you started editing\?$/,"Batalkan semua perubahan sejak mula edit?"],
@@ -957,6 +971,7 @@ function admTranslate(root){if(admLang()!=="bm"||!document.body.classList.contai
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const todo=[];while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest("textarea,script,style,code"))continue;todo.push(n)}
  todo.forEach(n=>{const v=n.nodeValue,t=admTr(v);if(t!==v)n.nodeValue=t})}
 new MutationObserver(ms=>{if(admLang()!=="bm"||!document.body.classList.contains("adm-on"))return;for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(x=>{if(x.nodeType===1)admTranslate(x);else if(x.nodeType===3&&x.parentElement)admTranslate(x.parentElement)});else if(m.type==="characterData"&&m.target.parentElement){const v=m.target.nodeValue,t=admTr(v);if(t!==v)m.target.nodeValue=t}}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".tgt-ed")){e.preventDefault();e.stopPropagation();editTarget()}},true);
 {const oc=window.confirm.bind(window),op=window.prompt.bind(window);window.confirm=m=>oc(document.body.classList.contains("adm-on")?admTr(String(m)):m);window.prompt=(m,d)=>op(document.body.classList.contains("adm-on")?admTr(String(m)):m,d)}
 function setAdmLang(l){try{localStorage.setItem("wed_adm_lang",l)}catch(e){}route()}
 
@@ -1098,7 +1113,7 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
  const tableNames=()=>[...new Set([...layoutTables().map(i=>i.name),...guests.map(g=>g.table).filter(Boolean)])].sort(natSort);
  const oldBanner=()=>{const ob=$("#oldsc");if(ob)ob.innerHTML=REMOTE()&&window.__sv!==undefined&&window.__sv<3?`<div class="ad-old"><b>The Google Sheet script is out of date.</b> Side, category and pax limit are not saved in the Sheet, so guest links cannot pre-select the side.<br>Open the Google Sheet &gt; Extensions &gt; Apps Script, paste the latest <b>Code.gs</b>, Save, then Deploy &gt; Manage deployments &gt; ✎ Edit &gt; Version: <b>New version</b> &gt; Deploy.</div>`:""};
  const statsHTML=G=>{const y=G.filter(g=>g.status==="yes"),no=G.filter(g=>g.status==="no"),pe=G.filter(g=>g.status==="pending");
-  return [["Total invited",G.length,"guests",sumMax(G)+(SD?"":" / "+CFG.targetPax)+" pax invited",""],["Confirmed",sumPax(y),"pax",y.length+" guests said yes","yes"],["Not attending",no.length,"guests","",""],["No reply yet",pe.length,"guests",sumMax(pe)+" pax not confirmed","wait"]]
+  return [["Total invited",G.length,"guests",sumMax(G)+(SD?"":" / "+targetPax())+" pax invited"+(SD?"":` <button type="button" class="ad-link tgt-ed" title="Change the expected number of guests">✎</button>`),""],["Confirmed",sumPax(y),"pax",y.length+" guests said yes","yes"],["Not attending",no.length,"guests","",""],["No reply yet",pe.length,"guests",sumMax(pe)+" pax not confirmed","wait"]]
    .map(s=>`<div class="ad-stat ${s[4]}"><p>${s[0]}</p><b>${s[1]}<small> ${s[2]}</small></b><span>${s[3]}</span></div>`).join("")};
  const catCard=(sd,head)=>{const G=guests.filter(g=>g.side===sd);const list=catsFor(sd);if(G.some(g=>!g.cat))list.push("");
   const rows=list.map(c=>{const A=G.filter(g=>(g.cat||"")===c);if(!A.length&&(!showEmpty||!catList(sd).includes(c)))return"";const Y=A.filter(g=>g.status==="yes");
@@ -1168,7 +1183,7 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
    :`<div class="ly-empty"><p>The plan is empty.<br>Press <b>Auto-create tables</b> to start, or add tables one by one.</p></div>`)}
  function drawPanel(){const P=$("#lypanel"),L=getLayout(),it=L.items.find(i=>i.id===sel);
   if(!it){P.innerHTML=`<h3>Details</h3><p class="ad-note" style="margin:.5rem 0 0">Click any table on the plan to see and assign guests.</p>
-   <div class="ly-sum">${(()=>{const T=layoutTables(),seats=T.reduce((t,i)=>t+(+i.seats||0),0),A=guests.filter(g=>g.status!=="no"),un=A.filter(g=>!g.table);return `<div><b>${T.length}</b><span>tables</span></div><div><b>${seats}</b><span>seats (target ${CFG.targetPax} pax)</span></div><div><b>${A.reduce((t,g)=>t+expPax(g),0)}</b><span>pax expected</span></div><div><b>${un.length}</b><span>guests without a table</span></div>`})()}</div>`;return}
+   <div class="ly-sum">${(()=>{const T=layoutTables(),seats=T.reduce((t,i)=>t+(+i.seats||0),0),A=guests.filter(g=>g.status!=="no"),un=A.filter(g=>!g.table);return `<div><b>${T.length}</b><span>tables</span></div><div><b>${seats}</b><span>seats (target ${targetPax()} pax <button type="button" class="ad-link tgt-ed" title="Change the expected number of guests">✎</button>)</span></div><div><b>${A.reduce((t,g)=>t+expPax(g),0)}</b><span>pax expected</span></div><div><b>${un.length}</b><span>guests without a table</span></div>`})()}</div>`;return}
   const t=LT[it.type]||LT.label,G=guests.filter(g=>t.table&&g.table===it.name).sort((a,b)=>a.name.localeCompare(b.name)),o=occ(it.name);
   const free=guests.filter(g=>g.status!=="no"&&!g.table).sort((a,b)=>(a.side||"Z").localeCompare(b.side||"Z")||a.name.localeCompare(b.name));
   P.innerHTML=`<div class="ly-ph"><h3>${esc(t.l)}</h3><button type="button" class="ad-link" id="lyx">Close</button></div>
@@ -1232,7 +1247,7 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
    if(!miss.length){toast("All tables from the guest list are already on the plan");return}
    miss.forEach((nm,k)=>L().items.push({id:uid(),type:"round",name:nm,seats:10,x:10+(k%8)*11.4,y:88-Math.floor(k/8)*13}));lyCommit();drawMeja();toast(miss.length+" table(s) added. Drag them into place.")};
   $("#lygen").onclick=()=>{const m=modal(`<h2>Auto-create tables</h2><p style="font-size:.95rem;margin:.4rem 0 .8rem">Tables will be placed in rows. You can drag and adjust them afterwards.</p><form id="gf" class="ad-form ad-form-m" novalidate>
-    <label>Number of tables<input class="inp" name="n" type="number" min="1" max="120" value="${Math.ceil(CFG.targetPax/10)}"></label>
+    <label>Number of tables<input class="inp" name="n" type="number" min="1" max="120" value="${Math.ceil(targetPax()/10)}"></label>
     <label>Seats per table<input class="inp" name="s" type="number" min="1" max="40" value="10"></label>
     <label>Table name prefix<input class="inp" name="p" value="Meja "></label>
     <label class="f-name ad-chk" style="flex-direction:row;font-weight:500"><input type="checkbox" name="st" checked> Also add the pelamin, laluan pengantin, meja makan pengantin, PA system and pintu masuk</label>
@@ -1407,9 +1422,19 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
   $("#dc",m).onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));a.download="guest-list-syazwan-nazura.csv";document.body.appendChild(a);a.click();a.remove()}catch(e){}}}}
 
 /* ===== Check-in ===== */
+/* read-only floor plan for check-in, with one table highlighted */
+function planModal(tbl,who){const L=getLayout(),W=+L.W||40,H=+L.H||25,z=40/W,norm=x=>String(x||"").trim().toLowerCase();
+ const hit=L.items.find(i=>norm(i.name)===norm(tbl));
+ const items=L.items.map(i=>{const t=LT[i.type]||LT.label,isT=!!t.table,on=hit===i;
+  return `<div class="ly-it ly-${i.type}${on?" ci-hit":""}${tbl&&!on&&isT?" ci-dim":""}" style="left:${i.x}%;top:${i.y}%;${ISZ(i,L)};transform:translate(-50%,-50%) rotate(${+i.r||0}deg)"><b>${esc(i.name)}</b></div>`}).join("");
+ const m=modal(`<h2>${tbl?esc(tbl):"Floor plan"}</h2><p style="margin:.2rem 0 .8rem;font-size:.92rem">${tbl?(hit?"The table is highlighted on the plan.":`“${esc(tbl)}” is not on the floor plan yet.`):"Hall layout"}</p>
+  <div class="ci-plan"><div class="ly-floor" style="aspect-ratio:${W}/${H};background-size:${200/W}% ${200/H}%">${L.items.length?items:`<div class="ly-empty"><p>No floor plan yet.</p></div>`}</div></div>
+  <div style="margin-top:1rem;text-align:right"><button class="btn" id="pcx">Close</button></div>`);
+ m.classList.add("ci-plan-modal");$("#pcx",m).onclick=()=>m.remove();
+ const h=$(".ci-hit",m);if(h)setTimeout(()=>h.scrollIntoView({block:"center",inline:"center",behavior:"smooth"}),150)}
 function checkin(){let q="";const T=$("#tool");
  T.innerHTML=`<div class="ad ad-cip">`+adHead("checkin")+`<div style="max-width:640px;margin:1rem auto 0"><div id="st" class="pc mb-4 flex justify-around text-center"></div>
-  <input class="inp" id="s" style="font-size:1.25rem;padding:.9rem" placeholder="Type guest name…" autocomplete="off" aria-label="Search name"><div id="res" class="grid gap-3 mt-4"></div></div></div>`;
+  <div class="ci-top"><input class="inp" id="s" style="font-size:1.25rem;padding:.9rem" placeholder="Type guest name…" autocomplete="off" aria-label="Search name"><button type="button" class="btn ghost" id="ciplan">🗺 Floor plan</button></div><div id="res" class="grid gap-3 mt-4"></div></div></div>`;
  $(".ad-out").onclick=()=>{try{sessionStorage.removeItem("wed_admin")}catch(e){delete mem.adm}route()};
  const warn=(c,t)=>{c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");try{navigator.vibrate([80,60,80])}catch(e){}
   $$(".dupwarn").forEach(x=>x.remove());const w=document.createElement("div");w.className="dupwarn mt-2 p-3 text-center";w.style.cssText="background:#f3d3cf;color:#8a2a1f;border-radius:4px";w.innerHTML=`<b>Already checked in at ${fmtT(t)}.</b> Do not check in twice.`;c.appendChild(w)};
@@ -1417,16 +1442,17 @@ function checkin(){let q="";const T=$("#tool");
   $("#st").innerHTML=`<div><b style="font-size:2rem;color:var(--burgundy)">${a.reduce((s,g)=>s+g.pax,0)}</b><div style="font-size:.95rem">pax arrived</div></div><div><b style="font-size:2rem;color:var(--burgundy)">${a.length}/${ex.length}</b><div style="font-size:.95rem">guests arrived</div></div><div><b style="font-size:2rem;color:var(--burgundy)">${a.filter(g=>g.side==="L").reduce((s,g)=>s+g.pax,0)}</b><div style="font-size:.95rem">pax groom's side</div></div><div><b style="font-size:2rem;color:var(--burgundy)">${a.filter(g=>g.side==="P").reduce((s,g)=>s+g.pax,0)}</b><div style="font-size:.95rem">pax bride's side</div></div>`;
   if(!q){$("#res").innerHTML=`<p class="text-center py-6" style="opacity:.8">Type a name to find a guest.</p>`;return}
   const R=guests.filter(g=>g.name.toLowerCase().includes(q)).sort((x,y)=>!!x.arrived-!!y.arrived).slice(0,12);
-  $("#res").innerHTML=R.length?R.map(g=>`<div class="pc pop" data-id="${esc(g.id)}" style="${g.arrived?"border-color:#2f6a3d":""}"><div class="flex justify-between items-start gap-2"><div><b style="font-size:1.3rem">${esc(g.name)}</b><div>${g.pax} pax ${bdg(g.status)} ${sideBdg(g.side)}</div></div><div class="text-right"><div style="font-size:.9rem">Table</div><b style="font-size:1.7rem;color:var(--burgundy);line-height:1.2">${esc(g.table)||"Not set"}</b></div></div>
+  $("#res").innerHTML=R.length?R.map(g=>`<div class="pc pop" data-id="${esc(g.id)}" style="${g.arrived?"border-color:#2f6a3d":""}"><div class="flex justify-between items-start gap-2"><div><b style="font-size:1.3rem">${esc(g.name)}</b><div>${g.pax} pax ${bdg(g.status)} ${sideBdg(g.side)}</div></div><div class="text-right"><div style="font-size:.9rem">Table</div><b style="font-size:1.7rem;color:var(--burgundy);line-height:1.2">${esc(g.table)||"Not set"}</b>${g.table?`<button type="button" class="ci-where">📍 Show on plan</button>`:""}</div></div>
    ${g.status==="no"?`<p style="color:#8a2a1f;font-size:1rem;margin:.4rem 0 0">This guest declined the invitation. Please check with the family first.</p>`:""}
    ${g.arrived?`<div class="mt-3 p-3 text-center" style="background:#d3e6cb;color:#2f6a3d;border-radius:4px"><b>Arrived at ${fmtT(g.arrived)}</b></div><button class="btn ghost w-full mt-2 ci">Check again</button>`:`<button class="btn ok w-full mt-3 ci" style="padding:.9rem;font-size:1.2rem">Check in ${g.pax} pax</button>`}</div>`).join(""):`<p class="text-center py-6" style="opacity:.8">No match. Try a shorter spelling.</p>`;
-  $$("#res [data-id]").forEach(c=>{const g=guests.find(x=>x.id===c.dataset.id);if(!g)return;const btn=$(".ci",c);btn.onclick=async()=>{
+  $$("#res [data-id]").forEach(c=>{const g=guests.find(x=>x.id===c.dataset.id);if(!g)return;const wb=$(".ci-where",c);if(wb)wb.onclick=()=>planModal(g.table,g.name);const btn=$(".ci",c);btn.onclick=async()=>{
    if(g.arrived){warn(c,g.arrived);return}
    btn.disabled=true;
    try{const r=await act("checkin",{name:g.name});draw();
     if(r&&r.error==="already"){const c2=$(`#res [data-id="${CSS.escape(g.id)}"]`);if(c2)warn(c2,g.arrived)}else toast(g.name+" checked in")}
    catch(err){btn.disabled=false;toast("Error: "+err.message)}}})}
  const ROOT=T.firstElementChild,live=()=>ROOT.isConnected;
+ $("#ciplan").onclick=()=>planModal("");
  refresh=()=>{if(live())draw()};draw();$("#s").oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
  loadAdmin().then(refresh).catch(err=>{if(live())toast("Could not load data: "+err.message)});
  startPoll(()=>{if(busyFocus())return;if(!live())return;loadAdmin().then(refresh).catch(()=>{})},10000)}
