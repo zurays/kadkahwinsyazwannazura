@@ -516,6 +516,44 @@ body.adm-on .modal .fm-add .inp{background:rgba(118,118,128,.12);padding:.5rem .
 .cdrag{display:inline-block;white-space:nowrap;vertical-align:middle;padding:.1rem .15rem;margin-right:.45rem;color:#aeaeb2;cursor:grab;touch-action:none;user-select:none;font-size:1.05rem;line-height:1}.cdrag:hover{color:#8e8e93}.cdrag-sp{display:inline-block;width:1.5rem}
 .ctr.cdragging td{background:rgba(0,122,255,.08)!important}.ctr.cdragging .cdrag{cursor:grabbing;color:#007aff}
 .ad-t tfoot .ctot td{font-weight:700;font-size:.95rem;border-top:2px solid rgba(60,60,67,.25);padding-top:.7rem;color:#000}.ad-t tfoot .ctot td:first-child{padding-left:1.95rem}
+
+/* floor plan edit mode */
+.ly-ebar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 .7rem;padding:.6rem .8rem;background:#fff;border-radius:12px}
+.ly-mode{font-weight:600;font-size:.9rem;color:#3c3c43;margin-right:auto}.ly-mode.on{color:#ff9500}
+.ly-ebar .btn[disabled]{opacity:.4;pointer-events:none}
+.ly-locked .ly-tools,.ly-locked .ly-szbar,.ly-locked .ly-h,.ly-locked .ly-pa,.ly-locked .ly-tip{display:none!important}
+.ly-locked .ly-it{cursor:pointer}
+.ly-editing .ly-floor{box-shadow:0 0 0 3px rgba(255,149,0,.55)}
+#lyf input:disabled{opacity:.6}
+#tool .ad-lang{display:inline-flex;background:rgba(118,118,128,.12);border-radius:8px;padding:2px;margin-right:.4rem;vertical-align:middle}
+#tool .ad-tabs .ad-lang button{font-size:.75rem!important;font-weight:600!important;color:#3c3c43!important;padding:.2rem .55rem!important;border-radius:6px!important;background:none!important;line-height:1.2}
+#tool .ad-tabs .ad-lang button.on{background:#fff!important;color:#000!important;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+#tool .ad-tabs{align-items:center}
+.gname-f{display:flex;flex-direction:column;gap:.3rem;margin:0 0 .7rem;font-size:.8rem;font-weight:500;color:rgba(60,60,67,.6)}.gname-f small{font-size:.72rem;font-weight:400}
+
+/* ===== admin on phones: readable layout (same look as desktop, reflowed) ===== */
+.ly-scroll{min-width:0}.ly-swipe{display:none}
+@media (max-width:700px){
+ #tool .ad{padding:0 .2rem}
+ #tool .ad-head{flex-direction:column;align-items:stretch;gap:.5rem;margin:0 -1rem;padding:.6rem 1rem .5rem}
+ #tool .ad-brand h1{font-size:1.75rem!important}
+ #tool .ad-brand p{font-size:.85rem}
+ #tool .ad-tabs{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:.9rem;width:100%}
+ #tool .ad-tabs a,#tool .ad-tabs>button{font-size:.95rem!important;white-space:nowrap}
+ #tool .ad-tabs .ad-out{margin-left:auto}
+ #tool .ad-tabbar a{font-size:.78rem;padding:.45rem .2rem;line-height:1.2;text-align:center}
+ #tool .ad-filters,#tool .ad-filters.f3,#tool .ad-filters.f4,#tool .ad-filters.f5,#tool .ad-filters.f6{grid-template-columns:1fr 1fr!important}
+ #tool .ad-filters label{font-size:.78rem!important}
+ #tool .ad-cats .ad-t{min-width:720px}
+ #tool .ad-tw{-webkit-overflow-scrolling:touch}
+ #tool .ad-g-act{flex-wrap:wrap;gap:.4rem}
+ #tool .ad-g.sub{margin-left:calc(var(--d,1) * .9rem)!important}
+ .ly-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+ .ly-scroll .ly-floor{min-width:680px}
+ #tool .ad-h-row{flex-wrap:wrap}
+ .ly-ebar{position:sticky;top:0;z-index:15}
+ .ly-swipe{display:inline;flex-basis:100%}
+}
 </style>
 </head>
 <body class="lock">
@@ -682,7 +720,7 @@ async function remotePost(action,data){const r=await fetch(GOOGLE_SCRIPT_URL,{me
 async function remoteGet(q){const r=await fetch(GOOGLE_SCRIPT_URL+"?"+q);return r.json()}
 const guestsFromSheet=a=>normalize((a||[]).map(r=>({id:String(r.name).trim().toLowerCase(),name:r.name,pax:r.pax,status:fromRsvp(r.rsvp),table:r.table,side:sideOf(r.side),max:r.max,cat:r.cat,arrived:r.checkin?Date.parse(r.checkin):null,submittedAt:r.submitted?Date.parse(r.submitted):0,sent:r.sent?Date.parse(r.sent)||1:0,under:r.under||""})));
 const wishesFromSheet=a=>(a||[]).map(w=>({name:w.name,text:w.text,at:w.time?Date.parse(w.time):0}));
-async function loadAdmin(){if(!REMOTE()){loadLocal();return}const j=await remoteGet("action=list&key="+encodeURIComponent(CFG.adminPassword));if(!j.ok)throw new Error(j.error||"Tidak dibenarkan");window.__sv=+j.version||0;if(j.layout!==undefined&&Date.now()-(window.__lyDirty||0)>8000&&!window.__dragging){window.__layoutRaw=j.layout;layout=null}guests=guestsFromSheet(j.guests);wishes=wishesFromSheet(j.wishes)}
+async function loadAdmin(){if(!REMOTE()){loadLocal();return}const j=await remoteGet("action=list&key="+encodeURIComponent(CFG.adminPassword));if(!j.ok)throw new Error(j.error||"Tidak dibenarkan");window.__sv=+j.version||0;if(j.layout!==undefined&&Date.now()-(window.__lyDirty||0)>8000&&!window.__dragging&&!window.__lyEdit){window.__layoutRaw=j.layout;layout=null}guests=guestsFromSheet(j.guests);wishes=wishesFromSheet(j.wishes)}
 async function loadPublic(){if(!REMOTE()){loadLocal();return}const j=await remoteGet("action=wishes");if(j.ok)wishes=wishesFromSheet(j.wishes)}
 async function getMine(n){if(!n)return null;if(!REMOTE())return guests.find(x=>same(x.name,n))||null;
  try{const j=await remoteGet("action=status&name="+encodeURIComponent(n));if(j.ok&&j.found)return{name:n,status:fromRsvp(j.rsvp),pax:+j.pax||1,max:+j.max||0,side:sideOf(j.side)}}catch(e){}return null}
@@ -758,7 +796,7 @@ function gate(next){let ok=false;try{ok=sessionStorage.getItem("wed_admin")==="1
 let opened=false,cdT;
 function route(){const h=location.hash.slice(1);document.body.classList.toggle("adm-on",h==="admin"||h.startsWith("admin/")||h==="checkin");clearInterval(cdT);clearInterval(pollT);scrollTo(0,0);
  /* Admin shows the desktop layout on every device: phones render it at desktop width (pinch to zoom) */
- {const vp=document.querySelector('meta[name=viewport]'),adm=h==="admin"||h.startsWith("admin/"),want=adm?"width=1180, viewport-fit=cover":"width=device-width, initial-scale=1, viewport-fit=cover";if(vp&&vp.content!==want)vp.content=want}
+ {const vp=document.querySelector('meta[name=viewport]'),adm=h==="admin"||h.startsWith("admin/"),want="width=device-width, initial-scale=1, viewport-fit=cover";if(vp&&vp.content!==want)vp.content=want}
  if(h==="admin"||h.startsWith("admin/")||h==="checkin"){$("#intro").style.display="none";$("#main").classList.remove("show");$("#mus").style.display="none";music(false);document.body.classList.remove("lock");const t=$("#tool");t.style.display="block";gate(h==="checkin"?checkin:admin);return}
  $("#tool").style.display="none";invite()}
 addEventListener("hashchange",route);
@@ -786,7 +824,7 @@ function setupReveal(){const scenes=$$(".scene");
 
 /* ===== Invitation ===== */
 function invite(){
- const n=toName(),grpName=(()=>{try{return(new URLSearchParams(location.search).get("kat")||"").trim()}catch(e){return""}})();window.__grpName=grpName;$("#gname").textContent=n||grpName||"Tetamu Undangan";$("#gn2").textContent=n||grpName||"Tetamu Undangan";$("#btnMap").href=CFG.mapUrl;$("#btnCal").onclick=calModal;
+ const n=toName(),grpName=(()=>{try{const u=new URLSearchParams(location.search);return(u.get("kat")?(u.get("n")||u.get("kat")):"").trim()}catch(e){return""}})();window.__grpName=grpName;$("#gname").textContent=n||grpName||"Tetamu Undangan";$("#gn2").textContent=n||grpName||"Tetamu Undangan";$("#btnMap").href=CFG.mapUrl;$("#btnCal").onclick=calModal;
  const pv=!!window.__to;$("#pvbar").style.display=pv?"block":"none";$("#pvbar").innerHTML=`Pratonton untuk: <b>${esc(window.__to||"")}</b> · <a href="#admin" id="bk" style="color:inherit">Kembali ke admin</a>`;$("#bk").onclick=()=>{window.__to=""};
  if(opened||pv){$("#intro").style.display="none";$("#main").classList.add("show");document.body.classList.remove("lock");$("#mus").style.display="block"}
  else{$("#intro").style.display="flex";$("#intro").classList.remove("gone","open");busy=false;$("#main").classList.remove("show");document.body.classList.add("lock")}
@@ -840,9 +878,84 @@ function thanks(g,grp){const y=g.status==="yes";
 
 /* ===== Admin ===== */
 /* Shared header for Admin and Check-in: title, connection status and page tabs */
+/* ===== Admin language (English / Bahasa Melayu) — admin pages only ===== */
+const ADM_BM={
+"Guest Management":"Pengurusan Tetamu","Guest Check-in":"Check-in Tetamu","Syazwan & Nazura Wedding · Sunday, 29 August 2027":"Walimatulurus Syazwan & Nazura · Ahad, 29 OGOS 2027",
+"Check-in ↗":"Check-in ↗","View card":"Lihat kad","Log out":"Log keluar","Log in":"Log masuk","Back to the invitation":"Kembali ke kad jemputan","Please enter the admin password to continue.":"Sila masukkan kata laluan admin untuk meneruskan.","Password":"Kata laluan","Show password":"Tunjuk kata laluan","Hide password":"Sembunyi kata laluan","Wrong password.":"Kata laluan salah.",
+"Connected to Google Sheet: all changes are shared with other users":"Disambung ke Google Sheet: semua perubahan dikongsi dengan pengguna lain","Demo mode: data is saved in this browser only":"Mod demo: data disimpan dalam pelayar ini sahaja",
+"Overview":"Keseluruhan","Groom's Guests":"Tetamu Pengantin Lelaki","Bride's Guests":"Tetamu Pengantin Perempuan","Tables & Floor Plan":"Meja & Susun Atur","Sections":"Bahagian","Menu":"Menu",
+"Attendance":"Status kehadiran","Total invited":"Jumlah jemputan","Confirmed":"Sah hadir","Not attending":"Tidak hadir","No reply yet":"Belum jawab","Attending":"Hadir","guests":"tetamu","pax":"pax",
+"Groom's side":"Pihak lelaki","Bride's side":"Pihak perempuan","groom's side":"pihak lelaki","bride's side":"pihak perempuan","Side not set":"Pihak belum ditetapkan","Not set":"Belum ditetapkan","No side":"Tiada pihak",
+"All guests":"Senarai semua tetamu","Search guest name…":"Cari nama tetamu…","Search name":"Cari nama","Sort by":"Susun ikut","Name (A–Z)":"Nama (A–Z)","First added":"Paling awal ditambah","Latest added":"Terkini ditambah","Category":"Kategori","Side":"Pihak","RSVP status":"Status RSVP","Table":"Meja","Invitation":"Jemputan","All":"Semua","Not sent yet":"Belum dihantar","Sent":"Dihantar","No category":"Tiada kategori","Clear filters":"Kosongkan penapis",
+"Copy message":"Salin mesej","WhatsApp":"WhatsApp","Edit":"Edit","Preview":"Pratonton","Delete":"Padam","Undo arrival":"Batal tiba","+ Family member":"+ Ahli keluarga","Not sent":"Belum dihantar","Tick when the invitation has been sent":"Tandakan apabila jemputan sudah dihantar","pax limit":"had pax","attending / limit":"hadir / had","Choose / type table":"Pilih / taip meja",
+"Export list (Excel / CSV)":"Eksport senarai (Excel / CSV)","Reload data from Google Sheet":"Muat semula data dari Google Sheet","Reset demo data":"Set semula data demo",
+"Guest name":"Nama tetamu","e.g. Encik Ali bin Abu":"Cth. Encik Ali bin Abu","Pax limit":"Had pax","Maximum number of people":"Bilangan maksimum orang","(optional)":"(pilihan)","Can be set later":"Boleh ditetapkan kemudian","Family of":"Keluarga kepada","— None (main invitation) —":"— Tiada (jemputan utama) —","For a married child or the unmarried children of someone already on the list":"Untuk anak yang sudah berkahwin, atau anak-anak bujang kepada tetamu yang sudah ada dalam senarai","Add & copy invitation message":"Tambah & salin mesej jemputan","+ Add new category…":"+ Tambah kategori baharu…","Type the new category":"Taip kategori baharu","✎ Edit":"✎ Edit","Rename this category":"Namakan semula kategori ini",
+"Add groom's guest":"Tambah tetamu pihak lelaki","Add bride's guest":"Tambah tetamu pihak perempuan","Groom's guest list":"Senarai tetamu pihak lelaki","Bride's guest list":"Senarai tetamu pihak perempuan","By category":"Mengikut kategori","Show empty categories":"Tunjuk kategori kosong","Guests":"Tetamu","Invited":"Dijemput","No":"Belum","reply":"jawab","Invite":"Jemput","Group link":"Pautan kumpulan","Send 1 by 1":"Hantar 1 per 1","✎ Rename":"✎ Namakan semula","Delete this category":"Padam kategori ini","Drag to reorder":"Seret untuk susun","Copy one invitation for the whole family WhatsApp group":"Salin satu jemputan untuk seluruh kumpulan WhatsApp keluarga","Send personal invitations one by one":"Hantar jemputan peribadi satu per satu","Total groom's side":"Jumlah pihak lelaki","Total bride's side":"Jumlah pihak perempuan","▶ Send invitations 1 by 1":"▶ Hantar jemputan 1 per 1",
+"Edit guest":"Edit tetamu","Name":"Nama","This guest is a family member of":"Tetamu ini ahli keluarga kepada","Leave as \"None\" if this is a main invitation (e.g. the parents)":"Biarkan \"Tiada\" jika ini jemputan utama (cth. ibu bapa)","Invitation link":"Pautan jemputan","(each gets their own invitation)":"(setiap seorang dapat jemputan sendiri)","No family members added yet.":"Belum ada ahli keluarga.","Remove":"Keluarkan","+ Add":"+ Tambah","Type a new name, or pick someone already on the list":"Taip nama baharu, atau pilih nama yang sudah ada","Family member name":"Nama ahli keluarga","Save":"Simpan","Cancel":"Batal","Close":"Tutup","Remove from this family (the guest stays on the list)":"Keluarkan dari keluarga ini (tetamu kekal dalam senarai)",
+"Export guest list":"Eksport senarai tetamu","Download a CSV file (opens in Excel or Google Sheets), or copy the text below.":"Muat turun fail CSV (boleh dibuka dalam Excel atau Google Sheets), atau salin teks di bawah.","Download CSV":"Muat turun CSV","Copy text":"Salin teks",
+"Group invitation":"Jemputan kumpulan","Open WhatsApp":"Buka WhatsApp","Copy link only":"Salin pautan sahaja","Send invitations":"Hantar jemputan","Show only guests not sent yet":"Tunjuk tetamu yang belum dihantar sahaja","Open WhatsApp & mark sent":"Buka WhatsApp & tanda dihantar","‹ Previous":"‹ Sebelum","Next ›":"Seterusnya ›","Mark sent":"Tanda dihantar","Mark not sent":"Tanda belum dihantar","🎉 All done":"🎉 Selesai","Every guest here has been sent an invitation.":"Semua tetamu di sini sudah dihantar jemputan.",
+"Hall floor plan":"Susun atur dewan","🔒 Layout locked":"🔒 Susun atur dikunci","✎ Edit layout":"✎ Edit susun atur","● Editing":"● Sedang edit","↶ Undo":"↶ Undo","Auto-create tables":"Jana meja automatik","Add tables from guest list":"Tambah meja dari senarai tetamu","Clear plan":"Kosongkan pelan","Meja tetamu":"Meja tetamu","Pengantin":"Pengantin","Majlis & kemudahan":"Majlis & kemudahan","Floor plan":"Pelan dewan",
+"Drag the corner or edge of the plan (⇲) to add more space.":"Tarik bucu atau tepi pelan (⇲) untuk menambah ruang.","Reset size":"Saiz asal","Seats available":"Masih ada kerusi","Full":"Penuh","Over capacity":"Melebihi kerusi","How pax is counted: attending guests use their RSVP answer; guests with no reply yet use their pax limit.":"Pax dikira: tetamu hadir mengikut jawapan RSVP, tetamu belum jawab mengikut had pax.",
+"Guests by table":"Senarai mengikut meja","Print table list":"Cetak senarai meja","Details":"Butiran","Click any table on the plan to see and assign guests.":"Klik mana-mana meja pada pelan untuk melihat dan menetapkan tetamu.","tables":"meja","pax expected":"pax dijangka","guests without a table":"tetamu belum ada meja","Number of seats":"Bilangan kerusi","Size (%)":"Saiz (%)","Width (%)":"Lebar (%)","Length (%)":"Panjang (%)","Rotate 90°":"Putar 90°","Duplicate":"Salin item ini","Remove from plan":"Padam dari pelan","Add a guest to this table":"Tambah tetamu ke meja ini","Choose a guest without a table…":"Pilih tetamu yang belum ada meja…","Every guest already has a table":"Semua tetamu sudah ada meja","No guests at this table yet.":"Belum ada tetamu di meja ini.","Remove from table":"Keluarkan dari meja","No table yet":"Belum ada meja","Choose table…":"Pilih meja…","No guests.":"Tiada tetamu.","Every guest has a table. 🎉":"Semua tetamu sudah ada meja. 🎉","Tap ✎ Edit layout to change":"Tekan ✎ Edit susun atur untuk menukar","Drag to resize":"Tarik untuk ubah saiz","Drag to make the plan wider":"Tarik untuk melebarkan pelan","Drag to make the plan longer":"Tarik untuk memanjangkan pelan","Drag to resize the plan":"Tarik untuk ubah saiz pelan","The plan is empty.":"Pelan masih kosong.",
+"Number of tables":"Bilangan meja","Seats per table":"Kerusi setiap meja","Table name prefix":"Nama meja bermula","Replace the current plan":"Gantikan pelan sedia ada","Create":"Jana","Tables will be placed in rows. You can drag and adjust them afterwards.":"Meja akan disusun dalam barisan. Anda boleh seret dan ubah suai selepas itu.","Also add the pelamin, laluan pengantin, meja makan pengantin, PA system and pintu masuk":"Tambah juga pelamin, laluan pengantin, meja makan pengantin, PA system dan pintu masuk",
+"Type guest name…":"Taip nama tetamu…","Type a name to find a guest.":"Taip nama untuk mencari tetamu.","pax arrived":"pax tiba","guests arrived":"tetamu tiba","pax groom's side":"pax pihak lelaki","pax bride's side":"pax pihak perempuan","Check again":"Semak semula","This guest declined the invitation. Please check with the family first.":"Tetamu ini menolak jemputan. Sahkan dengan keluarga pengantin dahulu.","No match. Try a shorter spelling.":"Tiada padanan. Cuba ejaan lebih pendek.",
+"Guest deleted":"Tetamu dipadam","Check-in undone":"Check-in dibatalkan","Copied":"Disalin","Group message copied":"Mesej kumpulan disalin","Group link copied":"Pautan kumpulan disalin","Category order saved":"Susunan kategori disimpan","✓ Layout saved and locked":"✓ Susun atur disimpan dan dikunci","Changes discarded":"Perubahan dibatalkan","Saving…":"Menyimpan…","✓ All changes saved":"✓ Semua perubahan disimpan","Saved in this browser only":"Disimpan dalam pelayar ini sahaja","Please enter the guest name":"Sila isi nama tetamu","This name is already on the list":"Nama ini sudah ada dalam senarai","Data updated from Google Sheet":"Data dikemas kini dari Google Sheet","This name is already used on the plan":"Nama ini sudah digunakan pada pelan","A guest cannot be their own family member":"Tetamu tidak boleh menjadi ahli keluarga sendiri",
+"Number of guests added in each category. Click a row to see those guests in the list below. Drag ⠿ to change the order.":"Bilangan tetamu dalam setiap kategori. Klik baris untuk melihat tetamu tersebut dalam senarai di bawah. Seret ⠿ untuk menukar susunan.",
+"Or drag the ◢ corner of the selected item to resize it.":"Atau tarik penjuru ◢ pada item yang dipilih untuk ubah saiz.",
+"Tap ✎ Edit layout to change":"Tekan ✎ Edit susun atur untuk menukar",
+"On a phone, swipe the plan sideways to see all of it.":"Di telefon, leret pelan ke kiri/kanan untuk melihat semuanya.","Name shown on the card & in the message":"Nama yang dipaparkan pada kad & dalam mesej","Leave empty to use the category name. E.g. type “Keluarga Nahrawi”.":"Biarkan kosong untuk guna nama kategori. Cth. taip “Keluarga Nahrawi”."
+};
+const ADM_BM_RX=[
+[/^Showing (\d+) of (\d+) guests$/,"Memaparkan $1 daripada $2 tetamu"],[/^(\d+) guests ·$/,"$1 tetamu ·"],[/^(\d+) guests$/,"$1 tetamu"],[/^✓ (\d+) sent$/,"✓ $1 dihantar"],[/^· (\d+) not sent yet$/,"· $1 belum dihantar"],
+[/^(\d+) \/ (\d+) pax invited$/,"$1 / $2 pax dijemput"],[/^(\d+) pax invited$/,"$1 pax dijemput"],[/^(\d+) guests said yes$/,"$1 tetamu menjawab hadir"],[/^(\d+) pax not confirmed$/,"$1 pax belum disahkan"],[/^(\d+) guests invited ›$/,"$1 tetamu dijemput ›"],
+[/^\/ (\d+) pax attending$/,"/ $1 pax hadir"],[/^(\d+) no reply · (\d+) not attending$/,"$1 belum jawab · $2 tidak hadir"],[/^(\d+)% attending$/,"$1% hadir"],
+[/^Sent (.+)$/,"Dihantar $1"],[/^Arrived (at )?(.+)$/,"Tiba $2"],[/^Family of (.+)$/,"Keluarga kepada $1"],[/^Family members of (.+)$/,"Ahli keluarga $1"],[/^Table for (.+)$/,"Meja untuk $1"],
+[/^(\d+) guest\(s\) have no side set\. Filter "Side: Not set" in the list below and press Edit to set it\.$/,"$1 tetamu belum ditetapkan pihak. Tapis \"Pihak: Belum ditetapkan\" dalam senarai di bawah dan tekan Edit untuk menetapkannya."],
+[/^(\d+) pax · not on plan$/,"$1 pax · tiada pada pelan"],[/^(\d+) guests · (\d+) pax$/,"$1 tetamu · $2 pax"],[/^(.*) · Attending · (.*)$/,"$1 · Hadir · $2"],[/^(.*) · No reply yet(.*)$/,"$1 · Belum jawab$2"],[/^(.*) · Not attending(.*)$/,"$1 · Tidak hadir$2"],[/^(\d+) pax · Groom's side$/,"$1 pax · Pihak lelaki"],[/^(\d+) pax · Bride's side$/,"$1 pax · Pihak perempuan"],
+[/^seats \(target (\d+) pax\)$/,"kerusi (sasaran $1 pax)"],[/^Plan size: (.+) squares$/,"Saiz pelan: $1 petak"],[/^● Editing · (\d+) changes? not saved$/,"● Sedang edit · $1 perubahan belum disimpan"],
+[/^(\d+) of (\d+)$/,"$1 daripada $2"],[/^All groom's guests · ✓ (\d+) of (\d+) sent$/,"Semua tetamu pihak lelaki · ✓ $1 daripada $2 dihantar"],[/^All bride's guests · ✓ (\d+) of (\d+) sent$/,"Semua tetamu pihak perempuan · ✓ $1 daripada $2 dihantar"],[/^(.+) · ✓ (\d+) of (\d+) sent$/,"$1 · ✓ $2 daripada $3 dihantar"],[/^All groom's guests$/,"Semua tetamu pihak lelaki"],[/^All bride's guests$/,"Semua tetamu pihak perempuan"],
+[/^↺ Undo: mark all (\d+) as not sent$/,"↺ Undo: tanda semua $1 sebagai belum dihantar"],[/^Check in (\d+) pax$/,"Check in $1 pax"],[/^(\d+) tables created \((\d+) seats\)$/,"$1 meja dijana ($2 kerusi)"],
+[/^✓ (.+) marked as sent$/,"✓ $1 ditanda dihantar"],[/^✓ (\d+) guest\(s\) marked as sent$/,"✓ $1 tetamu ditanda dihantar"],[/^↺ (\d+) guest\(s\) marked as not sent$/,"↺ $1 tetamu ditanda belum dihantar"],
+[/^✓ (.+) added\. Invitation message & link copied\.$/,"✓ $1 ditambah. Mesej jemputan & pautan disalin."],[/^Invitation message for (.+) copied$/,"Mesej jemputan $1 disalin"],[/^Message for (.+) copied$/,"Mesej $1 disalin"],[/^Table for (.+) saved$/,"Meja $1 disimpan"],[/^(.+) updated$/,"$1 dikemas kini"],
+[/^✓ (.+) added under (.+)$/,"✓ $1 ditambah di bawah $2"],[/^✓ (.+) is now under (.+)$/,"✓ $1 kini di bawah $2"],[/^(.+) removed from this family$/,"$1 dikeluarkan dari keluarga ini"],[/^Adding a family member of (.+)$/,"Menambah ahli keluarga $1"],
+[/^Category renamed to "(.+)"(.*)$/,"Kategori ditukar kepada \"$1\"$2"],[/^Category "(.+)" deleted(.*)$/,"Kategori \"$1\" dipadam$2"],[/^ · (\d+) guest\(s\) updated$/," · $1 tetamu dikemas kini"],[/^(.+) checked in$/,"$1 telah check in"],[/^(.+) → (.+)$/,"$1 → $2"],
+[/^Error: (.+)$/,"Ralat: $1"],[/^Could not load data: (.+)$/,"Gagal memuatkan data: $1"],[/^Could not save: (.+)$/,"Gagal disimpan: $1"],
+[/^New names: pax follows the last one you entered, with the same side and category as (.+)\. Names already on the list keep their own pax \(shown when you pick them\); change the number before tapping \+ Add if needed\. Every value can still be changed later with Edit\.$/,"Nama baharu: pax ikut nombor terakhir yang dimasukkan, dengan pihak dan kategori sama seperti $1. Nama yang sudah ada kekal dengan pax sendiri (dipaparkan apabila dipilih); tukar nombor sebelum tekan + Tambah jika perlu. Semua boleh diubah kemudian dengan Edit."],
+/* confirm / prompt texts */
+[/^Delete ([\s\S]+) from the guest list\?\nThis cannot be undone\.$/,"Padam $1 daripada senarai tetamu?\nTindakan ini tidak boleh dibatalkan."],[/^Rename category:$/,"Namakan semula kategori:"],[/^Discard all changes since you started editing\?$/,"Batalkan semua perubahan sejak mula edit?"],
+[/^Delete the category "(.+)"\?([\s\S]*)$/,m=>"Padam kategori \""+m[1]+"\"?"+(m[2]?"\n\nTetamu dalam kategori ini kekal dalam senarai tanpa kategori. Anda boleh beri kategori baharu dengan Edit.":"")],
+[/^"(.+)" already exists\. Merge "(.+)" into it\?$/,"\"$1\" sudah wujud. Gabungkan \"$2\" ke dalamnya?"],[/^Mark all (\d+) guest\(s\) in "(.+)" as NOT sent\?$/,"Tanda semua $1 tetamu dalam \"$2\" sebagai BELUM dihantar?"],
+[/^Clear the whole plan\? Guests will keep their table names\.$/,"Kosongkan seluruh pelan? Tetamu tetap kekal dengan nama meja masing-masing."],[/^Replace all data with demo data\?$/,"Ganti semua data dengan data demo?"],
+[/^Remove "(.+)" from the plan\?([\s\S]*)$/,m=>"Padam \""+m[1]+"\" dari pelan?"+(m[2]?"\nTetamu di meja ini akan kekal dengan nama meja tersebut (boleh ditukar kemudian).":"")]
+];
+/* whole sentences that contain bold words */
+const ADM_BM_HTML=[
+[/^The plan is <b>locked<\/b> so nothing moves by accident\. Tap <b>✎ Edit layout<\/b> to add, move or resize items, <b>↶ Undo<\/b> any mistake, then <b>Save<\/b>\. You can still click a table to assign guests while it is locked\.$/,"Pelan <b>dikunci</b> supaya tiada yang teralih secara tidak sengaja. Tekan <b>✎ Edit susun atur</b> untuk menambah, mengalih atau mengubah saiz, <b>↶ Undo</b> jika tersilap, kemudian <b>Simpan</b>. Anda masih boleh klik meja untuk menetapkan tetamu semasa dikunci."],
+[/^The guest will be saved on the <b>(groom's|bride's) side<\/b>\. The invitation message with the link will be copied so you can paste it into WhatsApp\.$/,m=>"Tetamu akan disimpan sebagai <b>pihak "+(m[1]==="groom's"?"lelaki":"perempuan")+"</b>. Mesej jemputan bersama pautan akan disalin untuk ditampal dalam WhatsApp."],
+[/^Post this once in the <b>(.+)<\/b> WhatsApp group\. Each person opens the link and picks their own name from the (\d+) name\(s\) in this category, so their side and pax limit fill in automatically\.$/,"Hantar sekali sahaja dalam kumpulan WhatsApp <b>$1</b>. Setiap orang buka pautan dan pilih nama sendiri daripada $2 nama dalam kategori ini, jadi pihak dan had pax terisi secara automatik."],
+[/^After sending, mark all (\d+) not-yet-sent guest\(s\) in this category as <b>Sent<\/b>$/,"Selepas dihantar, tanda semua $1 tetamu yang belum dihantar dalam kategori ini sebagai <b>Dihantar</b>"],
+[/^The plan is empty\.<br>Press <b>Auto-create tables<\/b> to start, or add tables one by one\.$/,"Pelan masih kosong.<br>Tekan <b>Jana meja automatik</b> untuk bermula, atau tambah meja satu per satu."],
+[/^Number of guests added in each category\. Click a row to see those guests in the list below\. Drag ⠿ to change the order\.$/,"Bilangan tetamu dalam setiap kategori. Klik baris untuk melihat tetamu tersebut dalam senarai di bawah. Seret ⠿ untuk menukar susunan."],
+[/^Or drag the ◢ corner of the selected item to resize it\. /,"Atau tarik penjuru ◢ pada item yang dipilih untuk ubah saiz. "],
+[/^<b>Already checked in at (.+)\.<\/b> Do not check in twice\.$/,"<b>Sudah check in pada $1.</b> Jangan check in dua kali."],[/^<b>Arrived at (.+)<\/b>$/,"<b>Tiba pada $1</b>"],
+[/^· (\d+) pax over capacity!$/,"· melebihi kerusi!"]
+];
+const admLang=()=>{try{return localStorage.getItem("wed_adm_lang")||"en"}catch(e){return"en"}};
+const admTr=t=>{if(admLang()!=="bm"||!t)return t;const k=t.trim();if(ADM_BM[k]!==undefined)return t.replace(k,ADM_BM[k]);for(const[r,v]of ADM_BM_RX){const m=k.match(r);if(m){const o=typeof v==="function"?v(m):k.replace(r,v);return t.replace(k,o.replace(/Groom's side/g,"Pihak lelaki").replace(/Bride's side/g,"Pihak perempuan"))}}return t};
+function admTranslate(root){if(admLang()!=="bm"||!document.body.classList.contains("adm-on")||!root)return;
+ const els=root.nodeType===1?[root,...root.querySelectorAll("*")]:[];
+ for(const el of els){if(el.closest("textarea,script,style,select option[data-raw]"))continue;
+  if(/^(P|SMALL|SPAN|DIV|LABEL)$/.test(el.tagName)&&el.children.length&&[...el.children].every(c=>/^(B|I|BR|STRONG|EM)$/.test(c.tagName))){const h=el.innerHTML.trim();for(const[r,v]of ADM_BM_HTML){const m=h.match(r);if(m){el.innerHTML=h.replace(r,typeof v==="function"?v(m):v);break}}}
+  for(const a of["placeholder","title","aria-label"]){const v=el.getAttribute&&el.getAttribute(a);if(v){const n=admTr(v);if(n!==v)el.setAttribute(a,n)}}}
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const todo=[];while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest("textarea,script,style,code"))continue;todo.push(n)}
+ todo.forEach(n=>{const v=n.nodeValue,t=admTr(v);if(t!==v)n.nodeValue=t})}
+new MutationObserver(ms=>{if(admLang()!=="bm"||!document.body.classList.contains("adm-on"))return;for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(x=>{if(x.nodeType===1)admTranslate(x);else if(x.nodeType===3&&x.parentElement)admTranslate(x.parentElement)});else if(m.type==="characterData"&&m.target.parentElement){const v=m.target.nodeValue,t=admTr(v);if(t!==v)m.target.nodeValue=t}}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+{const oc=window.confirm.bind(window),op=window.prompt.bind(window);window.confirm=m=>oc(document.body.classList.contains("adm-on")?admTr(String(m)):m);window.prompt=(m,d)=>op(document.body.classList.contains("adm-on")?admTr(String(m)):m,d)}
+function setAdmLang(l){try{localStorage.setItem("wed_adm_lang",l)}catch(e){}route()}
+
 const adHead=active=>`<header class="ad-head">
  <div class="ad-brand"><img class="mono sm" src="initial.png" alt="Monogram S &amp; N" onerror="monoFb(this)"><div><h1>${active==="checkin"?"Guest Check-in":"Guest Management"}</h1><p>Syazwan &amp; Nazura Wedding · Sunday, 29 August 2027</p></div></div>
- <nav class="ad-tabs" aria-label="Menu">${active==="checkin"?`<button type="button" class="ad-out">Log out</button>`:`<a href="checkin.html" target="_blank" rel="noopener">Check-in ↗</a><a href="#">View card</a><button type="button" class="ad-out">Log out</button>`}</nav>
+ <nav class="ad-tabs" aria-label="Menu"><span class="ad-lang" role="group" aria-label="Language"><button type="button" data-l="en" class="${admLang()==="en"?"on":""}" onclick="setAdmLang('en')">EN</button><button type="button" data-l="bm" class="${admLang()==="bm"?"on":""}" onclick="setAdmLang('bm')">BM</button></span>${active==="checkin"?`<button type="button" class="ad-out">Log out</button>`:`<a href="checkin.html" target="_blank" rel="noopener">Check-in ↗</a><a href="#">View card</a><button type="button" class="ad-out">Log out</button>`}</nav>
 </header>
 <div id="oldsc"></div><p class="ad-conn ${REMOTE()?"ok":"demo"}"><span></span>${REMOTE()?"Connected to Google Sheet: all changes are shared with other users":"Demo mode: data is saved in this browser only"}</p>`;
 const ciURL=()=>(CFG.baseUrl||location.href.split(/[?#]/)[0]).replace(/[^/]*$/,"")+"checkin.html";
@@ -854,7 +967,7 @@ const PARENTS={L:"*Haji Abdellah bin Nahrawi & Hajjah Saerah binti Sarbini*",P:"
 const waText=(g,o={})=>[
 "✨ *JEMPUTAN KE MAJLIS WALIMATUL URUS* ✨","",
 "Assalamualaikum warahmatullahi wabarakatuh dan Salam Sejahtera.","",
-"Dengan penuh rasa kesyukuran ke hadrat Allah SWT, "+(g.side==="L"||g.side==="P"?PARENTS[g.side]:PARENTS.L+" serta "+PARENTS.P)+" dengan segala hormatnya menjemput Tuan / Puan / Encik / Cik "+(o.who||"*"+g.name+"*")+" untuk hadir menyerikan Majlis Walimatul Urus:","",
+"Dengan penuh rasa kesyukuran ke hadrat Allah SWT, "+(g.side==="L"||g.side==="P"?PARENTS[g.side]:PARENTS.L+" serta "+PARENTS.P)+" dengan segala hormatnya menjemput "+(o.full||"Tuan / Puan / Encik / Cik "+(o.who||"*"+g.name+"*"))+" untuk hadir menyerikan Majlis Walimatul Urus:","",
 "🤍 *Mohd Asriq Syazwan & Mumtaz Nazura* 🤍","",
 "Butiran majlis adalah seperti berikut:","",
 "🗓️ Tarikh: Ahad, 29 Ogos 2027",
@@ -863,9 +976,9 @@ const waText=(g,o={})=>[
 "Bersama-sama ini disertakan pautan kad jemputan digital bagi tujuan rujukan lokasi serta pengesahan kehadiran (RSVP):",
 "🔗 "+(o.link||linkFor(g)),"",
 "Kehadiran serta iringan doa restu daripada pihak Tuan/Puan amatlah kami hargai dan didahului dengan ucapan ribuan terima kasih. 🙏"].join("\n");
-const groupLink=(sd,cat)=>(CFG.baseUrl||location.href.split(/[?#]/)[0])+"?kat="+encodeURIComponent(cat)+(sd?"&pihak="+sd:"");
-const groupText=(sd,cat)=>waText({side:sd,name:""},{who:"sekeluarga",link:groupLink(sd,cat)});
-const fmtD=t=>{try{return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}catch(e){return""}};
+const groupLink=(sd,cat,disp)=>(CFG.baseUrl||location.href.split(/[?#]/)[0])+"?kat="+encodeURIComponent(cat)+(sd?"&pihak="+sd:"")+(disp&&disp!==cat?"&n="+encodeURIComponent(disp):"");
+const groupText=(sd,cat,disp)=>waText({side:sd,name:""},disp?{full:"*"+disp+"*",link:groupLink(sd,cat,disp)}:{who:"sekeluarga",link:groupLink(sd,cat,disp)});
+const fmtD=t=>{try{return new Date(t).toLocaleDateString(admLang()==="bm"?"ms-MY":"en-GB",{day:"numeric",month:"short"})}catch(e){return""}};
 const sideName=x=>x==="L"?"Groom's side":x==="P"?"Bride's side":"";
 
 /* ---------- Tabs ---------- */
@@ -958,14 +1071,15 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
 `;
  else body=`
  <div id="lyold"></div>
- <section class="ad-sec"><h2 class="ad-h">Hall floor plan</h2>
-  <p class="ad-note">Add tables and other items, then <b>drag</b> them into place. <b>Click</b> a table to rename it, change the number of seats or assign guests. All changes are saved automatically.</p>
+ <section class="ad-sec ly-sec ly-locked" id="lysec"><h2 class="ad-h">Hall floor plan</h2>
+  <p class="ad-note">The plan is <b>locked</b> so nothing moves by accident. Tap <b>✎ Edit layout</b> to add, move or resize items, <b>↶ Undo</b> any mistake, then <b>Save</b>. You can still click a table to assign guests while it is locked.</p>
+  <div class="ly-ebar" id="lyebar"></div>
   <div class="ad-card ly-tools">
    ${LG.map((gl,gi)=>`<div class="ly-add"><span class="ly-gl-t">${gl}</span><div class="ly-btns">${Object.entries(LT).filter(([k,v])=>v.g===gi).map(([k,v])=>`<button type="button" class="btn ghost sm" data-add="${k}">+ ${v.l}</button>`).join("")}</div></div>`).join("")}
-   <div class="ly-add"><button type="button" class="btn sm" id="lygen">Auto-create tables</button><button type="button" class="btn ghost sm" id="lyimp">Add tables from guest list</button><button type="button" class="btn ghost sm" id="lyclr">Clear plan</button><span id="lyst" class="ly-st"></span></div>
+   <div class="ly-add"><button type="button" class="btn sm" id="lygen">Auto-create tables</button><button type="button" class="btn ghost sm" id="lyimp">Add tables from guest list</button><button type="button" class="btn ghost sm" id="lyclr">Clear plan</button></div>
   </div>
-  <div class="ly-wrap"><div class="ly-floor" id="floor" aria-label="Floor plan"></div><div id="lypanel" class="ad-card ly-panel"></div></div>
-  <p class="ly-szbar"><span id="lysz"></span><span>Drag the corner or edge of the plan (⇲) to add more space.</span><button type="button" class="ad-link" id="lyszr">Reset size</button></p>
+  <div class="ly-wrap"><div class="ly-scroll"><div class="ly-floor" id="floor" aria-label="Floor plan"></div></div><div id="lypanel" class="ad-card ly-panel"></div></div>
+  <p class="ly-szbar"><span id="lysz"></span><span>Drag the corner or edge of the plan (⇲) to add more space.</span><span class="ly-swipe">On a phone, swipe the plan sideways to see all of it.</span><button type="button" class="ad-link" id="lyszr">Reset size</button></p>
  <p class="ly-legend"><span class="lg ok"></span>Seats available <span class="lg full"></span>Full <span class="lg over"></span>Over capacity <span class="ly-lnote">How pax is counted: attending guests use their RSVP answer; guests with no reply yet use their pax limit.</span></p>
  </section>
  <section class="ad-sec" id="tprint"><h2 class="ad-h">Guests by table <button type="button" class="btn ghost sm" id="prt" style="margin-left:auto">Print table list</button></h2><div id="tlist" class="tl-grid"></div></section>`;
@@ -1023,10 +1137,27 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
  /* ---- Table layout tab (4) ---- */
  const occ=name=>guests.filter(g=>g.table===name).reduce((t,g)=>t+expPax(g),0);
  const occClass=(n,s)=>!s?"":n>s?"over":n===s?"full":"ok";
+ /* ---- edit mode: snapshot on start, undo history, save or cancel ---- */
+ const lySnap=()=>JSON.stringify({items:getLayout().items,W:getLayout().W,H:getLayout().H,ts:getLayout().ts});
+ const lyRestore=async js=>{const o=JSON.parse(js),L=getLayout(),before=new Map(L.items.map(i=>[i.id,i.name]));
+  L.items=o.items;if(o.W)L.W=o.W;else delete L.W;if(o.H)L.H=o.H;else delete L.H;if(o.ts)L.ts=o.ts;else delete L.ts;
+  /* if a table was renamed, move its guests back to the restored name */
+  for(const i of L.items){const was=before.get(i.id);if(was&&was!==i.name){for(const g of guests.filter(x=>x.table===was)){try{await act("table",{name:g.name,table:i.name})}catch(e){}}}}};
+ const lyEdit=()=>!!window.__lyEdit;
+ function lyCommit(){if(!lyEdit()){saveLayout();return}const h=window.__lyHist;const cur=lySnap();if(h[h.length-1]!==cur)h.push(cur);if(h.length>60)h.splice(1,1);drawBar()}
+ function drawBar(){const B=$("#lyebar"),sec=$("#lysec");if(!B)return;const on=lyEdit();sec.classList.toggle("ly-locked",!on);sec.classList.toggle("ly-editing",on);
+  const h=window.__lyHist||[],changed=on&&h.length>1;
+  B.innerHTML=on?`<span class="ly-mode on">● Editing${changed?` · ${h.length-1} change${h.length>2?"s":""} not saved`:""}</span><button type="button" class="btn ghost sm" id="lyundo"${h.length>1?"":" disabled"}>↶ Undo</button><button type="button" class="btn ghost sm" id="lycancel">Cancel</button><button type="button" class="btn sm" id="lysave">Save</button>`
+   :`<span class="ly-mode">🔒 Layout locked</span><button type="button" class="btn sm" id="lyedit">✎ Edit layout</button><span id="lyst" class="ly-st"></span>`;
+  const q=id=>B.querySelector(id);
+  if(!on){q("#lyedit").onclick=()=>{window.__lyEdit=1;window.__lyHist=[lySnap()];drawMeja()};return}
+  q("#lyundo").onclick=async()=>{const h2=window.__lyHist;if(h2.length<2)return;h2.pop();await lyRestore(h2[h2.length-1]);sel=null;drawMeja()};
+  q("#lycancel").onclick=async()=>{const h2=window.__lyHist;if(h2.length>1&&!confirm("Discard all changes since you started editing?"))return;await lyRestore(h2[0]);window.__lyEdit=0;window.__lyHist=null;sel=null;drawMeja();toast("Changes discarded")};
+  q("#lysave").onclick=()=>{window.__lyEdit=0;window.__lyHist=null;saveLayout();drawMeja();toast("✓ Layout saved and locked")}}
  function drawFloor(){const L=getLayout(),F=$("#floor"),W=+L.W||40,H=+L.H||25,z=40/W;
   F.style.aspectRatio=W+"/"+H;F.style.backgroundSize=(200/W)+"% "+(200/H)+"%";const sz=$("#lysz");if(sz)sz.textContent=`Plan size: ${Math.round(W)} × ${Math.round(H)} squares`;
   F.innerHTML=`<div class="ly-h ly-hr" data-h="r" title="Drag to make the plan wider"></div><div class="ly-h ly-hb" data-h="b" title="Drag to make the plan longer"></div><div class="ly-h ly-hc" data-h="rb" title="Drag to resize the plan"></div>`+(L.items.length?L.items.map(i=>{const t=LT[i.type]||LT.label,o=t.table?occ(i.name):0;
-   return `<div class="ly-it ly-${i.type} ${t.table?occClass(o,+i.seats||0):""} ${sel===i.id?"sel":""}" data-id="${i.id}" style="left:${i.x}%;top:${i.y}%;${ISZ(i,L)};transform:translate(-50%,-50%) rotate(${+i.r||0}deg)" tabindex="0" role="button" aria-label="${esc(i.name)}"><b>${esc(i.name)}</b>${t.table?`<span>${o}/${+i.seats||0}</span>`:""}${sel===i.id?`<i class="ly-rs" title="Drag to resize"></i>`:""}</div>`}).join("")
+   return `<div class="ly-it ly-${i.type} ${t.table?occClass(o,+i.seats||0):""} ${sel===i.id?"sel":""}" data-id="${i.id}" style="left:${i.x}%;top:${i.y}%;${ISZ(i,L)};transform:translate(-50%,-50%) rotate(${+i.r||0}deg)" tabindex="0" role="button" aria-label="${esc(i.name)}"><b>${esc(i.name)}</b>${t.table?`<span>${o}/${+i.seats||0}</span>`:""}${sel===i.id&&lyEdit()?`<i class="ly-rs" title="Drag to resize"></i>`:""}</div>`}).join("")
    :`<div class="ly-empty"><p>The plan is empty.<br>Press <b>Auto-create tables</b> to start, or add tables one by one.</p></div>`)}
  function drawPanel(){const P=$("#lypanel"),L=getLayout(),it=L.items.find(i=>i.id===sel);
   if(!it){P.innerHTML=`<h3>Details</h3><p class="ad-note" style="margin:.5rem 0 0">Click any table on the plan to see and assign guests.</p>
@@ -1048,17 +1179,17 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
   $("#lyf").onsubmit=e=>e.preventDefault();
   $("#lyf [name=nm]").onchange=async e=>{const nv=e.target.value.trim(),old=it.name;if(!nv||nv===old){e.target.value=old;return}
    if(L.items.some(x=>x!==it&&same(x.name,nv))){toast("This name is already used on the plan");e.target.value=old;return}
-   it.name=nv;saveLayout();
+   it.name=nv;lyCommit();
    if(t.table){const M=guests.filter(g=>g.table===old);for(const g of M){try{await act("table",{name:g.name,table:nv})}catch(err){toast("Error: "+err.message)}}if(M.length)toast(M.length+" guest(s) moved to "+nv)}
    drawMeja()};
-  ["ws","hs"].forEach(k=>{const el=$(`#lyf [name=${k}]`);if(el)el.onchange=e=>{it[k]=Math.max(.3,Math.min(6,(+e.target.value||100)/100));saveLayout();drawMeja()}});
-  $("#lyrs0").onclick=()=>{delete it.ws;delete it.hs;saveLayout();drawMeja()};
-  const st=$("#lyf [name=st]");if(st)st.onchange=e=>{it.seats=Math.max(1,Math.min(40,+e.target.value||10));saveLayout();drawMeja()};
+  ["ws","hs"].forEach(k=>{const el=$(`#lyf [name=${k}]`);if(el)el.onchange=e=>{it[k]=Math.max(.3,Math.min(6,(+e.target.value||100)/100));lyCommit();drawMeja()}});
+  $("#lyrs0").onclick=()=>{delete it.ws;delete it.hs;lyCommit();drawMeja()};
+  const st=$("#lyf [name=st]");if(st)st.onchange=e=>{it.seats=Math.max(1,Math.min(40,+e.target.value||10));lyCommit();drawMeja()};
   const gs=$("#lyg");if(gs)gs.onchange=async e=>{const g=guests.find(x=>x.id===e.target.value);if(!g)return;try{await act("table",{name:g.name,table:it.name});toast(g.name+" → "+it.name)}catch(err){toast("Error: "+err.message)}drawMeja()};
   $$(".ly-rm",P).forEach(b=>b.onclick=async()=>{const g=guests.find(x=>x.id===b.closest(".ly-gr").dataset.id);if(!g)return;try{await act("table",{name:g.name,table:""});toast(g.name+" removed from "+it.name)}catch(err){toast("Error: "+err.message)}drawMeja()});
-  const rb=$("#lyrot");if(rb)rb.onclick=()=>{it.r=((+it.r||0)+90)%360;saveLayout();drawMeja()};
-  $("#lydup").onclick=()=>{const n={...it,id:uid(),x:Math.min(96,it.x+4),y:Math.min(96,it.y+4),name:nextName(it)};L.items.push(n);sel=n.id;saveLayout();drawMeja()};
-  $("#lydel").onclick=()=>{const M=t.table?guests.filter(g=>g.table===it.name):[];if(!confirm(`Remove "${it.name}" from the plan?`+(M.length?`\n${M.length} guest(s) at this table will keep this table name (you can change it later).`:"")))return;L.items=L.items.filter(x=>x!==it);sel=null;saveLayout();drawMeja()}}
+  const rb=$("#lyrot");if(rb)rb.onclick=()=>{it.r=((+it.r||0)+90)%360;lyCommit();drawMeja()};
+  $("#lydup").onclick=()=>{const n={...it,id:uid(),x:Math.min(96,it.x+4),y:Math.min(96,it.y+4),name:nextName(it)};L.items.push(n);sel=n.id;lyCommit();drawMeja()};
+  $("#lydel").onclick=()=>{const M=t.table?guests.filter(g=>g.table===it.name):[];if(!confirm(`Remove "${it.name}" from the plan?`+(M.length?`\n${M.length} guest(s) at this table will keep this table name (you can change it later).`:"")))return;L.items=L.items.filter(x=>x!==it);sel=null;lyCommit();drawMeja()}}
  const i_round=it=>(LT[it.type]||{}).ar==="1";
  const nextName=it=>{const L=getLayout(),m=/^(.*?)(\d+)$/.exec(it.name);if(m){let k=+m[2]+1;while(L.items.some(x=>x.name===m[1]+k))k++;return m[1]+k}let k=2;while(L.items.some(x=>x.name===it.name+" "+k))k++;return it.name+" "+k};
  function drawTList(){const names=tableNames(),by=n=>guests.filter(g=>g.table===n).sort((a,b)=>a.name.localeCompare(b.name));
@@ -1068,7 +1199,7 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
   const un=guests.filter(g=>g.status!=="no"&&!g.table).sort((a,b)=>a.name.localeCompare(b.name));
   $("#tlist").innerHTML=cards+`<div class="ad-card tl-c tl-un"><div class="tl-h"><b>No table yet</b><span>${un.length} guests · ${un.reduce((t,g)=>t+expPax(g),0)} pax</span></div>${un.length?`<div class="tl-ul">${un.map(g=>`<div class="ly-gr" data-id="${esc(g.id)}"><span><b>${esc(g.name)}</b><small>${expPax(g)} pax${g.side?" · "+sideName(g.side):""}</small></span><select class="inp tl-s" aria-label="Table for ${esc(g.name)}"><option value="">Choose table…</option>${names.map(t=>`<option>${esc(t)}</option>`).join("")}</select></div>`).join("")}</div>`:`<p class="ad-note" style="margin:.4rem 0 0">Every guest has a table. 🎉</p>`}</div>`;
   $$(".tl-s").forEach(s=>s.onchange=async e=>{const g=guests.find(x=>x.id===e.target.closest(".ly-gr").dataset.id);if(!g||!e.target.value)return;try{await act("table",{name:g.name,table:e.target.value});toast(g.name+" → "+e.target.value)}catch(err){toast("Error: "+err.message)}drawMeja()})}
- function drawMeja(){oldBanner();
+ function drawMeja(){oldBanner();drawBar();setTimeout(()=>{if(!lyEdit())$$("#lyf input").forEach(i=>{i.disabled=true;i.title=admTr("Tap ✎ Edit layout to change")})},0);
   const lo=$("#lyold");if(lo)lo.innerHTML=REMOTE()&&(window.__sv||0)<4?`<div class="ad-old">The Google Sheet script does not support floor plans yet, so this plan is saved in <b>this browser only</b>. Update <b>Code.gs</b> (Deploy &gt; Manage deployments &gt; Edit &gt; New version) so the plan is shared with all admins.</div>`:"";
   drawFloor();drawPanel();drawTList()}
 
@@ -1085,11 +1216,11 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
    if(type==="round"){const ex=L().items.find(i=>i.type==="round"&&/\d+$/.test(i.name)),pre=ex?ex.name.replace(/\d+$/,""):"Meja ";let k=L().items.filter(i=>i.type==="round").length+1;while(L().items.some(i=>i.name===pre+k))k++;name=pre+k}
    else{const b=t.base||t.l.replace(/ \(.*\)$/,"");name=b;let k=2;while(L().items.some(i=>i.name===name))name=b+" "+(k++)}
    const it={id:uid(),type,name,seats:t.table?t.seats:0,x:50+((n%5)-2)*5,y:50+((Math.floor(n/5)%3)-1)*8,...extra};L().items.push(it);return it};
-  $$("[data-add]").forEach(b=>b.onclick=()=>{const it=addItem(b.dataset.add);sel=it.id;saveLayout();drawMeja()});
-  $("#lyclr").onclick=()=>{if(!L().items.length)return;if(confirm("Clear the whole plan? Guests will keep their table names.")){L().items=[];sel=null;saveLayout();drawMeja()}};
+  $$("[data-add]").forEach(b=>b.onclick=()=>{const it=addItem(b.dataset.add);sel=it.id;lyCommit();drawMeja()});
+  $("#lyclr").onclick=()=>{if(!L().items.length)return;if(confirm("Clear the whole plan? Guests will keep their table names.")){L().items=[];sel=null;lyCommit();drawMeja()}};
   $("#lyimp").onclick=()=>{const have=new Set(L().items.map(i=>i.name)),miss=[...new Set(guests.map(g=>g.table).filter(t=>t&&!have.has(t)))].sort(natSort);
    if(!miss.length){toast("All tables from the guest list are already on the plan");return}
-   miss.forEach((nm,k)=>L().items.push({id:uid(),type:"round",name:nm,seats:10,x:10+(k%8)*11.4,y:88-Math.floor(k/8)*13}));saveLayout();drawMeja();toast(miss.length+" table(s) added. Drag them into place.")};
+   miss.forEach((nm,k)=>L().items.push({id:uid(),type:"round",name:nm,seats:10,x:10+(k%8)*11.4,y:88-Math.floor(k/8)*13}));lyCommit();drawMeja();toast(miss.length+" table(s) added. Drag them into place.")};
   $("#lygen").onclick=()=>{const m=modal(`<h2>Auto-create tables</h2><p style="font-size:.95rem;margin:.4rem 0 .8rem">Tables will be placed in rows. You can drag and adjust them afterwards.</p><form id="gf" class="ad-form ad-form-m" novalidate>
     <label>Number of tables<input class="inp" name="n" type="number" min="1" max="120" value="${Math.ceil(CFG.targetPax/10)}"></label>
     <label>Seats per table<input class="inp" name="s" type="number" min="1" max="40" value="10"></label>
@@ -1107,13 +1238,13 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
      let nm=pre+k;while(L().items.some(i=>i.name===nm))nm+="*";
      L().items.push({id:uid(),type:ty,name:nm,seats:s,x:+xs[c].toFixed(1),y:+(rows===1?(top+bottom)/2:top+r*((bottom-top)/(rows-1))).toFixed(1)})}
     { const hx=(st?34:84)/Math.max(1,(st?Math.ceil(cols/2):cols)-1),z=40/(+L().W||40),vy=rows>1?(bottom-top)/(rows-1)*(+L().H||25)/(+L().W||40):99; L().ts=+Math.min(1,hx*.85/(8.5*z),vy*.85/(8.5*z)).toFixed(2) }
-    m.remove();sel=null;saveLayout();drawMeja();toast(n+" tables created ("+n*s+" seats)")}};
+    m.remove();sel=null;lyCommit();drawMeja();toast(n+" tables created ("+n*s+" seats)")}};
   /* drag to move, click to select */
   const resizeTo=(W1,H1)=>{const Lo=L(),W0=+Lo.W||40,H0=+Lo.H||25;W1=Math.max(20,Math.min(200,Math.round(W1)));H1=Math.max(12,Math.min(200,Math.round(H1)));if(W1===W0&&H1===H0)return;
-   Lo.items.forEach(i=>{i.x=+Math.max(1,Math.min(99,i.x*W0/W1)).toFixed(1);i.y=+Math.max(1,Math.min(99,i.y*H0/H1)).toFixed(1)});Lo.W=W1;Lo.H=H1;saveLayout();drawFloor()};
+   Lo.items.forEach(i=>{i.x=+Math.max(1,Math.min(99,i.x*W0/W1)).toFixed(1);i.y=+Math.max(1,Math.min(99,i.y*H0/H1)).toFixed(1)});Lo.W=W1;Lo.H=H1;lyCommit();drawFloor()};
   $("#lyszr").onclick=()=>{const Lo=L();const maxX=Math.max(0,...Lo.items.map(i=>i.x*(+Lo.W||40)/100)),maxY=Math.max(0,...Lo.items.map(i=>i.y*(+Lo.H||25)/100));
    if(maxX>39||maxY>24){if(!confirm("Some items are outside the original size and will be moved inside. Continue?"))return}resizeTo(40,25)};
-  F.addEventListener("pointerdown",e=>{const h=e.target.closest(".ly-h");if(!h)return;e.preventDefault();e.stopPropagation();
+  F.addEventListener("pointerdown",e=>{const h=e.target.closest(".ly-h");if(!h||!lyEdit())return;e.preventDefault();e.stopPropagation();
    const r=F.getBoundingClientRect(),W0=+L().W||40,H0=+L().H||25,ppu=r.width/W0,sx=e.clientX,sy=e.clientY,mode=h.dataset.h;window.__dragging=1;
    const ghost=document.createElement("div");ghost.className="ly-ghost";ghost.style.cssText=`left:${r.left+scrollX}px;top:${r.top+scrollY}px;width:${r.width}px;height:${r.height}px`;document.body.appendChild(ghost);
    let W1=W0,H1=H0;
@@ -1122,18 +1253,20 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);ghost.remove();window.__dragging=0;resizeTo(W1,H1)};
    addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)},true);
   F.onpointerdown=e=>{const el=e.target.closest(".ly-it");if(!el)return;const it=L().items.find(i=>i.id===el.dataset.id);if(!it)return;
+   if(!lyEdit()){sel=it.id;drawMeja();const P=$("#lypanel");if(innerWidth<900&&P)P.scrollIntoView({behavior:"smooth",block:"start"});return}
    if(e.target.closest(".ly-rs")){e.preventDefault();e.stopPropagation();const sx=e.clientX,sy=e.clientY,w0=el.offsetWidth,h0=el.offsetHeight,ws0=+it.ws||1,hs0=+it.hs||1,rd=(LT[it.type]||LT.label).ar==="1",a=(+it.r||0)*Math.PI/180;window.__dragging=1;try{el.setPointerCapture(e.pointerId)}catch(x){}
     el.onpointermove=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy,lx=dx*Math.cos(a)+dy*Math.sin(a),ly=-dx*Math.sin(a)+dy*Math.cos(a),cl=v=>Math.max(.3,Math.min(6,+v.toFixed(2)));
      if(rd){it.ws=cl(ws0*(w0+2*(lx+ly)/2)/w0);delete it.hs}else{it.ws=cl(ws0*(w0+2*lx)/w0);it.hs=cl(hs0*(h0+2*ly)/h0)}
      el.style.cssText=`left:${it.x}%;top:${it.y}%;${ISZ(it,L())};transform:translate(-50%,-50%) rotate(${+it.r||0}deg)`};
-    el.onpointerup=el.onpointercancel=()=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;window.__dragging=0;saveLayout();drawMeja()};return}
+    el.onpointerup=el.onpointercancel=()=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;window.__dragging=0;lyCommit();drawMeja()};return}
    e.preventDefault();const r=F.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=it.x,oy=it.y;let moved=false;window.__dragging=1;try{el.setPointerCapture(e.pointerId)}catch(x){}
    el.onpointermove=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;moved=true;el.classList.add("drag");
     it.x=Math.round(Math.max(2,Math.min(98,ox+(ev.clientX-sx)/r.width*100))*2)/2;it.y=Math.round(Math.max(3,Math.min(97,oy+(ev.clientY-sy)/r.height*100))*2)/2;el.style.left=it.x+"%";el.style.top=it.y+"%"};
-   el.onpointerup=el.onpointercancel=()=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;window.__dragging=0;el.classList.remove("drag");if(moved)saveLayout();else{sel=it.id;drawMeja();const P=$("#lypanel");if(innerWidth<900&&P)P.scrollIntoView({behavior:"smooth",block:"start"})}}};
+   el.onpointerup=el.onpointercancel=()=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;window.__dragging=0;el.classList.remove("drag");if(moved)lyCommit();else{sel=it.id;drawMeja();const P=$("#lypanel");if(innerWidth<900&&P)P.scrollIntoView({behavior:"smooth",block:"start"})}}};
   F.onkeydown=e=>{const el=e.target.closest(".ly-it");if(!el)return;const it=L().items.find(i=>i.id===el.dataset.id);if(!it)return;
    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-   if(d){e.preventDefault();it.x=Math.max(2,Math.min(98,it.x+d[0]));it.y=Math.max(3,Math.min(97,it.y+d[1]));saveLayout();drawFloor();$(`.ly-it[data-id="${it.id}"]`).focus()}
+   if(d&&!lyEdit()){return}
+   if(d){e.preventDefault();it.x=Math.max(2,Math.min(98,it.x+d[0]));it.y=Math.max(3,Math.min(97,it.y+d[1]));lyCommit();drawFloor();$(`.ly-it[data-id="${it.id}"]`).focus()}
    else if(e.key==="Enter"||e.key===" "){e.preventDefault();sel=it.id;drawMeja()}};
   F.onclick=e=>{if(!e.target.closest(".ly-it")&&sel){sel=null;drawMeja()}};
   $("#prt").onclick=()=>{document.body.classList.add("print-tl");setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove("print-tl"),500)},50)};
@@ -1145,15 +1278,18 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
   $("#rst").onclick=()=>{if(REMOTE()){loadAdmin().then(()=>{draw();toast("Data updated from Google Sheet")}).catch(err=>toast("Error: "+err.message));return}
    if(confirm("Replace all data with demo data?")){guests=seed();wishes=seedWishes();save();draw()}}}
  const Ls=$("#list")||document.createElement("div"),gOf=el=>{const r=el.closest("[data-id]");return r?guests.find(x=>x.id===r.dataset.id):null};
- const grpModal=(sd,c,A)=>{const txt=groupText(sd,c),un=A.filter(g=>!g.sent);
+ const grpModal=(sd,c,A)=>{let disp=(lsGet("wed_gname_"+sd+"_"+c)||"").trim(),txt=groupText(sd,c,disp),un=A.filter(g=>!g.sent);
   const m=modal(`<h2>Group invitation</h2><p style="font-size:.95rem;margin:.3rem 0 .8rem">Post this once in the <b>${esc(c)}</b> WhatsApp group. Each person opens the link and picks their own name from the ${A.length} name(s) in this category, so their side and pax limit fill in automatically.</p>
+   <label class="gname-f">Name shown on the card &amp; in the message<input class="inp" id="gnm" value="${esc(disp)}" placeholder="${esc(c)}" autocomplete="off" list="gnml"><datalist id="gnml"><option value="${esc(c)}">${A.filter(g=>!g.under).slice(0,12).map(g=>`<option value="Keluarga ${esc(g.name)}">`).join("")}</datalist><small>Leave empty to use the category name. E.g. type “Keluarga Nahrawi”.</small></label>
    <textarea class="inp" rows="8" readonly style="font-size:.8rem;text-align:left">${esc(txt)}</textarea>
    <div class="flex gap-2 mt-3" style="flex-wrap:wrap"><button class="btn" id="gcp">Copy message</button><a class="btn wa" id="gwa" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Open WhatsApp</a><button class="btn ghost" id="glk">Copy link only</button><button class="btn ghost" id="gx">Close</button></div>
    ${un.length?`<label class="ad-chk" style="margin-top:.9rem;display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="gmk" checked><span>After sending, mark all ${un.length} not-yet-sent guest(s) in this category as <b>Sent</b></span></label>`:`<p class="ad-note" style="margin:.8rem 0 0">✓ Everyone in this category is already marked as sent.</p>`}
    ${A.some(g=>g.sent)?`<div style="margin-top:.7rem"><button type="button" class="btn ghost sm" id="gun">↺ Undo: mark all ${A.filter(g=>g.sent).length} as not sent</button></div>`:""}`);
   const done=async()=>{const k=$("#gmk",m);if(k&&k.checked){await markSent(un,true);toast(`✓ ${un.length} guest(s) marked as sent`);k.closest("label").remove();draw()}};
   const gu=$("#gun",m);if(gu)gu.onclick=async()=>{const S2=A.filter(g=>g.sent);if(!confirm(`Mark all ${S2.length} guest(s) in "${c}" as NOT sent?`))return;await markSent(S2,false);toast(`↺ ${S2.length} guest(s) marked as not sent`);m.remove();draw()};
-  $("#gcp",m).onclick=()=>{copy(txt,"Group message copied");done()};$("#gwa",m).onclick=()=>{done()};$("#glk",m).onclick=()=>copy(groupLink(sd,c),"Group link copied");$("#gx",m).onclick=()=>m.remove()};
+  const upd=()=>{disp=$("#gnm",m).value.trim();if(disp===c)disp="";lsSet("wed_gname_"+sd+"_"+c,disp);txt=groupText(sd,c,disp);$("textarea",m).value=txt;$("#gwa",m).href="https://wa.me/?text="+encodeURIComponent(txt)};
+  $("#gnm",m).addEventListener("input",upd);$("#gnm",m).addEventListener("change",upd);
+  $("#gcp",m).onclick=()=>{copy(txt,"Group message copied");done()};$("#gwa",m).onclick=()=>{done()};$("#glk",m).onclick=()=>copy(groupLink(sd,c,disp),"Group link copied");$("#gx",m).onclick=()=>m.remove()};
  /* Send mode: one guest at a time, WhatsApp opens with their personal message, then on to the next */
  const sendMode=(A,label)=>{const byName=(a,b)=>a.name.localeCompare(b.name);let Q=famOrder(A,byName).map(x=>x[0]);let onlyNew=true,i=0;
   const m=modal(`<div id="smb"></div>`);
