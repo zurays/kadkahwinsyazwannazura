@@ -999,7 +999,7 @@ const waText=(g,o={})=>[
 "🔗 "+(o.link||linkFor(g)),"",
 "Kehadiran serta iringan doa restu daripada pihak Tuan/Puan amatlah kami hargai dan didahului dengan ucapan ribuan terima kasih. 🙏"].join("\n");
 const groupLink=(sd,cat,disp)=>(CFG.baseUrl||location.href.split(/[?#]/)[0])+"?kat="+encodeURIComponent(cat)+(sd?"&pihak="+sd:"")+(disp&&disp!==cat?"&n="+encodeURIComponent(disp):"");
-const groupText=(sd,cat,disp)=>waText({side:sd,name:""},disp?{full:"*"+disp+"*",link:groupLink(sd,cat,disp)}:{who:"sekeluarga",link:groupLink(sd,cat,disp)});
+const groupText=(sd,cat,disp)=>waText({side:sd,name:""},disp?{full:"*"+disp+"*",link:groupLink(sd,cat,disp)}:{full:"Tuan / Puan / Encik / Cik",link:groupLink(sd,cat,disp)});
 const fmtD=t=>{try{return new Date(t).toLocaleDateString(admLang()==="bm"?"ms-MY":"en-GB",{day:"numeric",month:"short"})}catch(e){return""}};
 const sideName=x=>x==="L"?"Groom's side":x==="P"?"Bride's side":"";
 
