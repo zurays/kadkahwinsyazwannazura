@@ -1,6 +1,6 @@
 {
   // Cloudflare: serve this repository as a static website (no build step)
-  "name": "kadkahwinsyazwannazura",
+  "name": "jemputan",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./" }
 }
