@@ -685,7 +685,7 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
 <script>
 /* ===== CONFIG: edit these ===== */
 /* Paste your Google Apps Script Web App URL (ends with /exec). Leave empty for demo mode (data stays in this browser only). */
-const GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/AKfycbyUv4DEi3qGBgQs3BiEp3nJdWQ0GzQy8bMOktAJakv8mRfboOmndupNHLRY0qAEC-TGLQ/exec";
+const GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/AKfycbwREkFgYwqDVSm-UiKAVRcRurYhwPHE5V8gTdtS8OA3Pp__AAzv1AS4vJ2HOlZejvlXNw/exec";
 const CFG={date:new Date(2027,7,29,10,0,0),
  venue:"Arcum Tent, Majma Mall, Lorong P. Ramlee 5A, 93400 Kuching, Sarawak",
  mapUrl:"https://www.google.com/maps/search/?api=1&query=Arcum+Tent+Majma+Mall+Kuching", /* replace with the exact Google Maps link */
@@ -735,7 +735,11 @@ function loadLocal(){let g=null,w=null;try{const r=lsGet(CFG.KEY);if(r)g=normali
 if(!REMOTE()){loadLocal();save()}
 addEventListener("storage",e=>{if(!REMOTE()&&(e.key===CFG.KEY||e.key===CFG.WKEY)){loadLocal();refresh()}});
 /* Remote transport (Apps Script web app). POST uses text/plain so no CORS preflight is needed. */
-async function remotePost(action,data){const r=await fetch(GOOGLE_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,key:CFG.adminPassword,...data})});return r.json()}
+async function remotePost(action,data,tries=2){let r,txt;
+ try{r=await fetch(GOOGLE_SCRIPT_URL,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,key:CFG.adminPassword,...data})});txt=await r.text()}
+ catch(e){if(tries>1){await new Promise(z=>setTimeout(z,1500));return remotePost(action,data,tries-1)}throw new Error("No connection to Google Sheet. Check your internet and try again.")}
+ try{return JSON.parse(txt)}catch(e){if(tries>1&&action!=="add"){await new Promise(z=>setTimeout(z,1500));return remotePost(action,data,tries-1)}
+  throw new Error("Google Script gave an unexpected reply"+(r&&r.status?" ("+r.status+")":"")+". In Apps Script, check Deploy > Manage deployments: Execute as Me, Who has access Anyone.")}}
 async function remoteGet(q){const r=await fetch(GOOGLE_SCRIPT_URL+"?"+q);return r.json()}
 const guestsFromSheet=a=>normalize((a||[]).map(r=>({id:String(r.name).trim().toLowerCase(),name:r.name,pax:r.pax,status:fromRsvp(r.rsvp),table:r.table,side:sideOf(r.side),max:r.max,cat:r.cat,arrived:r.checkin?Date.parse(r.checkin):null,submittedAt:r.submitted?Date.parse(r.submitted):0,sent:r.sent?Date.parse(r.sent)||1:0,under:r.under||""})));
 const wishesFromSheet=a=>(a||[]).map(w=>({name:w.name,text:w.text,at:w.time?Date.parse(w.time):0}));
@@ -781,7 +785,7 @@ async function act(action,d){
  if(!r.ok)throw new Error(r.error||"Ralat pelayan");
  return applyLocal(action,d,r)}
 
-function toast(m){$$(".toast").forEach(t=>t.remove());const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function toast(m){$$(".toast").forEach(t=>t.remove());const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),/^(Error|Ralat)/.test(String(m))?8000:2600)}
 function modal(h){const b=document.createElement("div");b.className="modal-bg";b.innerHTML=`<div class="modal pc" role="dialog" aria-modal="true">${h}</div>`;b.onclick=e=>{if(e.target===b)b.remove()};document.body.appendChild(b);return b}
 const toName=()=>{if(window.__to)return window.__to;try{const v=new URLSearchParams(location.search).get("to");if(v&&v.trim())return v.replace(/_/g," ").trim()}catch(e){}return""};
 const linkFor=g=>(CFG.baseUrl||location.href.split(/[?#]/)[0])+"?to="+encodeURIComponent(g.name.trim().replace(/\s+/g,"_"))+(g.side?"&pihak="+g.side:"")+(g.max?"&pax="+g.max:"");
@@ -925,7 +929,7 @@ const ADM_BM={
 "Number of guests added in each category. Click a row to see those guests in the list below. Drag ⠿ to change the order.":"Bilangan tetamu dalam setiap kategori. Klik baris untuk melihat tetamu tersebut dalam senarai di bawah. Seret ⠿ untuk menukar susunan.",
 "Or drag the ◢ corner of the selected item to resize it.":"Atau tarik penjuru ◢ pada item yang dipilih untuk ubah saiz.",
 "Tap ✎ Edit layout to change":"Tekan ✎ Edit susun atur untuk menukar",
-"Use ＋ to zoom in, then swipe the plan to move around.":"Tekan ＋ untuk zum, kemudian leret pelan untuk bergerak.","Fit":"Muat","Zoom":"Zum","🗺 Floor plan":"🗺 Pelan dewan","📍 Show on plan":"📍 Tunjuk di pelan","Floor plan":"Pelan dewan","The table is highlighted on the plan.":"Meja ditanda pada pelan.","Hall layout":"Susun atur dewan","No floor plan yet.":"Belum ada pelan dewan.","Expected number of guests (pax) for the wedding:":"Jangkaan jumlah tetamu (pax) untuk majlis:","Please enter a number":"Sila masukkan nombor","Target updated to":"Sasaran dikemas kini kepada","Change the expected number of guests":"Tukar jangkaan jumlah tetamu","Name shown on the card & in the message":"Nama yang dipaparkan pada kad & dalam mesej","Leave empty to use the category name. E.g. type “Keluarga Nahrawi”.":"Biarkan kosong untuk guna nama kategori. Cth. taip “Keluarga Nahrawi”."
+"Use ＋ to zoom in, then swipe the plan to move around.":"Tekan ＋ untuk zum, kemudian leret pelan untuk bergerak.","Fit":"Muat","Zoom":"Zum","🗺 Floor plan":"🗺 Pelan dewan","📍 Show on plan":"📍 Tunjuk di pelan","Floor plan":"Pelan dewan","The table is highlighted on the plan.":"Meja ditanda pada pelan.","Hall layout":"Susun atur dewan","No floor plan yet.":"Belum ada pelan dewan.","Expected number of guests (pax) for the wedding:":"Jangkaan jumlah tetamu (pax) untuk majlis:","Please enter a number":"Sila masukkan nombor","Target updated to":"Sasaran dikemas kini kepada","Change the expected number of guests":"Tukar jangkaan jumlah tetamu","Error: No connection to Google Sheet. Check your internet and try again.":"Ralat: Tiada sambungan ke Google Sheet. Semak internet dan cuba lagi.","Name shown on the card & in the message":"Nama yang dipaparkan pada kad & dalam mesej","Leave empty to use the category name. E.g. type “Keluarga Nahrawi”.":"Biarkan kosong untuk guna nama kategori. Cth. taip “Keluarga Nahrawi”."
 };
 const ADM_BM_RX=[
 [/^Showing (\d+) of (\d+) guests$/,"Memaparkan $1 daripada $2 tetamu"],[/^(\d+) guests ·$/,"$1 tetamu ·"],[/^(\d+) guests$/,"$1 tetamu"],[/^✓ (\d+) sent$/,"✓ $1 dihantar"],[/^· (\d+) not sent yet$/,"· $1 belum dihantar"],
