@@ -573,6 +573,7 @@ body.adm-on .modal .fm-add .inp{background:rgba(118,118,128,.12);padding:.5rem .
 @keyframes ciPulse{50%{box-shadow:0 0 0 12px rgba(255,59,48,.15)}}
 body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-width:min(900px,96vw);width:96vw}
 .tgt-ed{border:0;background:rgba(0,122,255,.1)!important;color:#007aff!important;border-radius:6px;padding:0 .35rem;font-size:.8rem;cursor:pointer;margin-left:.2rem}
+.cat-row .cat-del{flex:none;white-space:nowrap;color:#ff3b30!important;background:rgba(255,59,48,.1)!important}.cat-del[hidden]{display:none!important}
 </style>
 </head>
 <body class="lock">
@@ -1042,9 +1043,9 @@ const natSort=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
 
 /* Category picker: a plain dropdown (no need to clear text), with an option to type a new one */
 const catOpts=(sd,val)=>{const L=catsFor(sd);if(val&&!L.includes(val))L.push(val);return `<option value="">No category</option>`+L.map(c=>`<option value="${esc(c)}"${c===val?" selected":""}>${esc(c)}</option>`).join("")+`<option value="__new">+ Add new category…</option>`};
-const catSel=(sd,val)=>`<span class="cat-row"><select class="inp cat-s" name="c" data-sd="${sd||""}">${catOpts(sd,val)}</select><button type="button" class="btn ghost sm cat-ed"${val?"":" hidden"} title="Rename this category">✎ Edit</button></span><input class="inp cat-new" name="cnew" placeholder="Type the new category" autocomplete="off" hidden>`;
+const catSel=(sd,val)=>`<span class="cat-row"><select class="inp cat-s" name="c" data-sd="${sd||""}">${catOpts(sd,val)}</select><button type="button" class="btn ghost sm cat-ed"${val?"":" hidden"} title="Rename this category">✎ Edit</button><button type="button" class="btn ghost sm cat-del"${val?"":" hidden"} title="Delete this category">Delete</button></span><input class="inp cat-new" name="cnew" placeholder="Type the new category" autocomplete="off" hidden>`;
 const catVal=f=>f.get("c")==="__new"?String(f.get("cnew")||"").trim():String(f.get("c")||"").trim();
-document.addEventListener("change",e=>{const s=e.target;if(!s.classList||!s.classList.contains("cat-s"))return;const box=s.closest(".cat-f"),n=box&&box.querySelector(".cat-new"),ed=box&&box.querySelector(".cat-ed");if(ed)ed.hidden=!s.value||s.value==="__new";if(!n)return;n.hidden=s.value!=="__new";if(!n.hidden){n.value="";n.focus()}});
+document.addEventListener("change",e=>{const s=e.target;if(!s.classList||!s.classList.contains("cat-s"))return;const box=s.closest(".cat-f"),n=box&&box.querySelector(".cat-new"),ed=box&&box.querySelector(".cat-ed");if(ed)ed.hidden=!s.value||s.value==="__new";const dl=box&&box.querySelector(".cat-del");if(dl)dl.hidden=!s.value||s.value==="__new";if(!n)return;n.hidden=s.value!=="__new";if(!n.hidden){n.value="";n.focus()}});
 /* rename / delete a category: updates the list and every guest on that side who has it */
 async function renameCat(sd,old,nv){nv=String(nv||"").trim();if(!nv||nv===old)return 0;
  const sides=sd?[sd]:["L","P"];sides.forEach(x=>{const L=catList(x);const i=L.indexOf(old);if(i>=0)L[i]=nv;else if(guests.some(g=>g.side===x&&g.cat===old))L.push(nv);setCatList(x,L)});
@@ -1056,6 +1057,11 @@ async function deleteCat(sd,c){const sides=sd?[sd]:["L","P"];sides.forEach(x=>se
  const M=guests.filter(g=>g.cat===c&&(!sd||g.side===sd));
  for(const g of M){try{await act("update",{oldName:g.name,name:g.name,pax:g.max,status:g.status,side:g.side||"",cat:""})}catch(err){toast("Error: "+err.message)}}
  return M.length}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest(".cat-del");if(!b)return;const box=b.closest(".cat-f"),s=box.querySelector(".cat-s"),c=s.value;if(!c||c==="__new")return;
+ const sdSel=box.closest("form")&&box.closest("form").querySelector("[name=sd]"),sd=sdSel?sdSel.value:(s.dataset.sd||"");const n=guests.filter(g=>g.cat===c&&(!sd||g.side===sd)).length;
+ if(!confirm(admTr(`Delete the category "${c}"?`+(n?`\n\nThe ${n} guest(s) in it will stay on the list, with no category. You can give them a new category with Edit.`:""))))return;
+ await deleteCat(sd,c);document.querySelectorAll(".cat-s").forEach(x=>{const xs=(x.closest("form")&&x.closest("form").querySelector("[name=sd]"))?x.closest("form").querySelector("[name=sd]").value:(x.dataset.sd||"");const v=x.value===c?"":x.value;x.innerHTML=catOpts(xs,v);x.value=v;const bx=x.closest(".cat-f");if(bx)bx.querySelectorAll(".cat-ed,.cat-del").forEach(k=>k.hidden=!v)});
+ toast(admTr(`Category "${c}" deleted`));if(typeof refresh==="function")refresh()});
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest(".cat-ed");if(!b)return;const box=b.closest(".cat-f"),s=box.querySelector(".cat-s"),old=s.value;if(!old||old==="__new")return;
  const sdSel=box.closest("form")&&box.closest("form").querySelector("[name=sd]"),sd=sdSel?sdSel.value:(s.dataset.sd||"");
  const nv=(prompt("Rename category:",old)||"").trim();if(!nv||nv===old)return;
