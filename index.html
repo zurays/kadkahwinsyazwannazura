@@ -590,6 +590,8 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 .open-pill:active{animation:none}
 @keyframes pillmove{0%,100%{transform:translateY(0);box-shadow:0 6px 16px rgba(0,0,0,.35),0 0 0 0 rgba(255,240,220,.35)}50%{transform:translateY(-6px);box-shadow:0 10px 20px rgba(0,0,0,.35),0 0 0 8px rgba(255,240,220,0)}}
 .deco.in:not(.inb)::after{opacity:0}
+.deco>.bt-mark{position:absolute;left:0;bottom:44cqw;width:1px;height:1px;pointer-events:none}
+.deco::after{transition:opacity 1.8s ease}
 </style>
 </head>
 <body class="lock">
@@ -910,7 +912,7 @@ function rvGroup(el){const sc=el.closest(".scene");if(!sc)return{els:[el],sc:nul
  let gi=G.findIndex(g=>g.includes(i));const idx=gi<0?[i]:G[gi];const firstIdx=G.length?Math.min(...G[0]):0;
  const maxIdx=all.length-1;return{els:idx.map(k=>all[k]).filter(Boolean),sc,first:idx.includes(firstIdx)||i===0,last:idx.includes(maxIdx)}}
 function rvShow(el,delay){const g=rvGroup(el);g.els.forEach(x=>{x.style.setProperty("--d",delay+"ms");x.classList.add("on");if(revealIO)revealIO.unobserve(x)});
- if(g.sc){if(g.first||!g.sc.classList.contains("deco"))g.sc.classList.add("in");if(g.last)g.sc.classList.add("inb")}}
+ if(g.sc){if(g.first||!g.sc.classList.contains("deco"))g.sc.classList.add("in")}}
 function rvAll(){$$(".scene").forEach(c=>c.classList.add("in","inb"));$$(".rv").forEach(r=>r.classList.add("on"))}
 function setupReveal(){const scenes=$$(".scene");
  if(!("IntersectionObserver" in window)){rvAll();return}
@@ -919,6 +921,12 @@ function setupReveal(){const scenes=$$(".scene");
    if(t.classList.contains("rv")){if(!t.classList.contains("on"))rvShow(t,k++*160)}else{t.classList.add("in");revealIO.unobserve(t)}})},{threshold:0,rootMargin:"0px 0px -25% 0px"});
  if(!window.__rvEnd){window.__rvEnd=1;addEventListener("scroll",()=>{const se=document.scrollingElement||document.documentElement;if(innerHeight+se.scrollTop>=se.scrollHeight-60)$$(".rv:not(.on)").forEach(r=>{const b=r.getBoundingClientRect();if(b.top<innerHeight)rvShow(r,0)})},{passive:true})}
  scenes.forEach(c=>{if(!c.classList.contains("deco")&&!c.dataset.obs){c.dataset.obs="1";revealIO.observe(c)}});
+ /* top frame + first line come in as soon as the frame itself rises onto the screen, so the frame is never seen empty or late */
+ if(!window.__frIO){window.__frIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const sc=e.target;const f=sc.querySelector(".rv");if(f&&!f.classList.contains("on"))rvShow(f,0);else sc.classList.add("in");window.__frIO.unobserve(sc)}),{threshold:0,rootMargin:"0px 0px -8% 0px"});
+  /* bottom flowers start fading in just before they scroll onto the screen, so they never pop in */
+  window.__btIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const sc=e.target.parentElement;sc.classList.add("inb");window.__btIO.unobserve(e.target)}),{threshold:0,rootMargin:"0px 0px 12% 0px"})}
+ $$(".scene.deco").forEach(sc=>{if(sc.dataset.fobs)return;sc.dataset.fobs="1";window.__frIO.observe(sc);
+  const m=document.createElement("i");m.className="bt-mark";m.setAttribute("aria-hidden","true");sc.appendChild(m);window.__btIO.observe(m)});
  $$(".rv").forEach(r=>{if(!r.dataset.obs){r.dataset.obs="1";revealIO.observe(r)}})}
 
 /* ===== Invitation ===== */
