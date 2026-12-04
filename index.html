@@ -901,7 +901,7 @@ function setupReveal(){const scenes=$$(".scene");
  if(!("IntersectionObserver" in window)){scenes.forEach(c=>c.classList.add("in"));$$(".rv").forEach(r=>r.classList.add("on"));return}
  /* the frame fades in when its section arrives; each line of text then fades in only as it scrolls into view (like the video) */
  if(!revealIO)revealIO=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;
-   if(t.classList.contains("rv")){t.style.setProperty("--d",(k++*140)+"ms");t.classList.add("on")}else t.classList.add("in");revealIO.unobserve(t)})},{threshold:0,rootMargin:"0px 0px -45% 0px"});
+   if(t.classList.contains("rv")){t.style.setProperty("--d",(k++*140)+"ms");t.classList.add("on")}else t.classList.add("in");revealIO.unobserve(t)})},{threshold:0,rootMargin:"0px 0px -25% 0px"});
  if(!window.__rvEnd){window.__rvEnd=1;addEventListener("scroll",()=>{const se=document.scrollingElement||document.documentElement;if(innerHeight+se.scrollTop>=se.scrollHeight-60)$$(".rv:not(.on)").forEach(r=>{const b=r.getBoundingClientRect();if(b.top<innerHeight)r.classList.add("on")})},{passive:true})}
  scenes.forEach(c=>{if(!c.dataset.obs){c.dataset.obs="1";revealIO.observe(c)}});
  $$(".rv").forEach(r=>{if(!r.dataset.obs){r.dataset.obs="1";revealIO.observe(r)}})}
