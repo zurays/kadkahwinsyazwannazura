@@ -188,7 +188,7 @@ input:checked+.pill{background:var(--burgundy);color:var(--parch)}
 .open-pill:hover{background:rgba(255,248,238,.18)}.open-pill:active{transform:scale(.96)}
 .st-hint{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:clamp(12px,4.6cqw,16px);color:rgba(255,245,235,.75);letter-spacing:.04em}
 .to p{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:4.9cqw;color:rgba(255,245,235,.85)}
-.to .script{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;text-transform:uppercase;letter-spacing:.03em;font-size:5.6cqw;line-height:1.3;margin:1.2cqw auto 0;max-width:62cqw;color:var(--gold);overflow-wrap:break-word}
+.to .script{font-family:'Montserrat',system-ui,sans-serif;font-style:normal;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-right:-.12em;font-size:4.6cqw;line-height:1.4;margin:1.2cqw auto 0;max-width:62cqw;color:var(--gold);overflow-wrap:break-word}
 
 /* ===== Main ===== */
 #main{display:none;padding:0 0 6.5rem}
@@ -196,7 +196,9 @@ input:checked+.pill{background:var(--burgundy);color:var(--parch)}
 
 /* Floating controls */
 .mus{position:fixed;top:calc(1rem + env(safe-area-inset-top,0px));right:1rem;z-index:70;width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:rgba(54,0,2,.85);color:var(--gold);cursor:pointer;font-size:1.15rem;display:none}
-.mus.on{animation:spin 7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.mus.on{animation:spin 7s linear infinite}
+.mus.asc{top:calc(1rem + 52px + env(safe-area-inset-top,0px));font-size:.8rem;letter-spacing:-.05em}
+.asc .asc-r{display:none}.asc.off .asc-p{display:none}.asc.off .asc-r{display:inline;margin-left:.1em}@keyframes spin{to{transform:rotate(360deg)}}
 #pvbar{display:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:60;width:100%;background:var(--gold);color:var(--bg);text-align:center;padding:.3rem;font-weight:600;font-size:.9rem}
 #nav{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(.8rem + env(safe-area-inset-bottom,0px));z-index:70;width:min(88vw,320px);justify-content:space-around;padding:.4rem .3rem;background:rgba(54,0,2,.92);border:1px solid var(--gold);border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.45);backdrop-filter:blur(4px)}
 #main.show~#nav{display:flex}
@@ -597,7 +599,7 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
   </div>
  </div>
 </section>
-<button class="mus" id="mus" aria-label="Muzik latar" aria-pressed="false">♪</button>
+<button class="mus asc" id="asc" type="button" aria-label="Skrol automatik" title="Skrol automatik"><span class="asc-p">❚❚</span><span class="asc-r">▶</span></button><button class="mus" id="mus" aria-label="Muzik latar" aria-pressed="false">♪</button>
 <audio id="bgm" src="lagu.mp3" loop preload="auto"></audio>
 
 <main id="main">
@@ -832,11 +834,28 @@ function enterCard(){if(opened||busy)return;busy=true;intro.classList.add("open"
   try{setupReveal()}catch(e){$$(".scene").forEach(s=>s.classList.add("in"))}},250);
  setTimeout(()=>{intro.classList.add("gone")},1700);
  setTimeout(()=>{intro.style.display="none"},2500);
+ setTimeout(()=>{try{AutoScroll.start()}catch(e){}},3200);
  try{music(true)}catch(e){} /* some phones/in-app browsers refuse audio: never let that stop the card opening */}
 $("#openBtn").onclick=enterCard;
 intro.addEventListener("wheel",e=>{if(e.deltaY>20)enterCard()},{passive:true});
 let touchY=null;intro.addEventListener("touchstart",e=>{touchY=e.touches[0].clientY},{passive:true});
 intro.addEventListener("touchend",e=>{if(touchY!==null&&touchY-e.changedTouches[0].clientY>50)enterCard();touchY=null},{passive:true});
+
+/* ===== Auto-scroll: the card glides down slowly by itself; a touch or scroll pauses it, it carries on after a few seconds ===== */
+const AutoScroll=(()=>{let on=false,want=true,raf=0,last=0,acc=0,idleT=0,paused=false;
+ const btn=()=>$("#asc"),se=()=>document.scrollingElement||document.documentElement;
+ const speed=()=>Math.max(24,Math.min(60,innerHeight*.045)); /* px per second */
+ const blocked=()=>!!document.querySelector(".modal-bg")||/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"");
+ const paint=()=>{const b=btn();if(!b)return;b.classList.toggle("off",!want);b.setAttribute("aria-pressed",want?"true":"false")};
+ function step(t){raf=requestAnimationFrame(step);if(!last){last=t;return}const dt=Math.min(.1,(t-last)/1000);last=t;
+  if(!want||paused||blocked())return;const el=se(),max=el.scrollHeight-innerHeight;if(el.scrollTop>=max-2){want=false;paint();return}
+  acc+=speed()*dt;const n=Math.floor(acc);if(n>=1){acc-=n;el.scrollTop=el.scrollTop+n}}
+ const hold=()=>{paused=true;clearTimeout(idleT);idleT=setTimeout(()=>{paused=false;last=0},4000)};
+ function start(){if(on)return;on=true;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)want=false}catch(e){}
+  const b=btn();if(b){b.style.display="block";b.onclick=e=>{e.stopPropagation();want=!want;paused=false;last=0;if(want&&se().scrollTop>=se().scrollHeight-innerHeight-2)se().scrollTop=0;paint()}}
+  ["touchstart","wheel","keydown","mousedown"].forEach(ev=>addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest("#asc"))return;hold()},{passive:true}));
+  paint();last=0;raf=requestAnimationFrame(step)}
+ return{start}})();
 
 /* ===== Scroll animation: each scene's lines blur in one after another, like the video ===== */
 let revealIO=null;
@@ -993,17 +1012,21 @@ const busyFocus=()=>{const a=document.activeElement;return !!window.__dragging||
 /* Invitation message for WhatsApp / "Salin mesej". The parents' line follows the guest's side. */
 const PARENTS={L:"*Haji Abdellah bin Nahrawi & Hajjah Saerah binti Sarbini*",P:"*Yusof Bin Ahmad & Selamah Binti Abang Abu Bakar*"};
 const waText=(g,o={})=>[
-"✨ *JEMPUTAN KE MAJLIS WALIMATUL URUS* ✨","",
-"Assalamualaikum warahmatullahi wabarakatuh dan Salam Sejahtera.","",
-"Dengan penuh rasa kesyukuran ke hadrat Allah SWT, "+(g.side==="L"||g.side==="P"?PARENTS[g.side]:PARENTS.L+" serta "+PARENTS.P)+" dengan segala hormatnya menjemput "+(o.full||"Tuan / Puan / Encik / Cik "+(o.who||"*"+g.name+"*"))+" untuk hadir menyerikan Majlis Walimatul Urus:","",
-"🤍 *Mohd Asriq Syazwan & Mumtaz Nazura* 🤍","",
+"✨ *JEMPUTAN KE MAJLIS WALIMATULURUS* ✨","",
+"Assalamualaikum dan Salam Sejahtera.","",
+"Dengan penuh rasa kesyukuran ke hadrat Allah SWT, kami "+(g.side==="L"||g.side==="P"?PARENTS[g.side]:PARENTS.L+" serta "+PARENTS.P)+" dengan segala hormatnya menjemput","",
+...(o.full?[o.full]:["Tuan / Puan / Encik / Cik","*"+g.name+"*"]),"",
+"ke majlis perkahwinan anakanda kami:","",
+"🤵🏻 *MOHD ASRIQ SYAZWAN*",
+"                         ❤️",
+"    👰🏻‍♀️ *MUMTAZ NAZURA*","",
 "Butiran majlis adalah seperti berikut:","",
 "🗓️ Tarikh: Ahad, 29 Ogos 2027",
 "⏰ Masa: 10.00 pagi",
 "📍 Tempat: Arcum Tent, Majma Mall, Lorong P. Ramlee 5A, 93400 Kuching, Sarawak","",
-"Bersama-sama ini disertakan pautan kad jemputan digital bagi tujuan rujukan lokasi serta pengesahan kehadiran (RSVP):",
+"Bersama-sama ini disertakan pautan kad jemputan digital bagi tujuan rujukan lokasi serta *pengesahan kehadiran (RSVP)*:",
 "🔗 "+(o.link||linkFor(g)),"",
-"Kehadiran serta iringan doa restu daripada pihak Tuan/Puan amatlah kami hargai dan didahului dengan ucapan ribuan terima kasih. 🙏"].join("\n");
+"Semoga kehadiran dan doa restu hadirin akan menyerikan lagi majlis kami serta diberkati Allah, InshaaAllah Aamiin. Terima kasih."].join("\n");
 const groupLink=(sd,cat,disp)=>(CFG.baseUrl||location.href.split(/[?#]/)[0])+"?kat="+encodeURIComponent(cat)+(sd?"&pihak="+sd:"")+(disp&&disp!==cat?"&n="+encodeURIComponent(disp):"");
 const groupText=(sd,cat,disp)=>waText({side:sd,name:""},disp?{full:"*"+disp+"*",link:groupLink(sd,cat,disp)}:{full:"Tuan / Puan / Encik / Cik",link:groupLink(sd,cat,disp)});
 const fmtD=t=>{try{return new Date(t).toLocaleDateString(admLang()==="bm"?"ms-MY":"en-GB",{day:"numeric",month:"short"})}catch(e){return""}};
