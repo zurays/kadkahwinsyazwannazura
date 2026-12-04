@@ -592,6 +592,7 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 .deco.in:not(.inb)::after{opacity:0}
 .deco>.bt-mark{position:absolute;left:0;bottom:44cqw;width:1px;height:1px;pointer-events:none}
 .deco::after{transition:opacity 1.8s ease}
+#salam [hidden]{display:none!important}
 </style>
 </head>
 <body class="lock">
@@ -636,9 +637,9 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
  <section class="scene deco" id="salam">
   <img class="bism rv" src="bismillah.png" alt="Bismillahirrahmanirrahim">
   <p class="it rv">Assalamualaikum &amp; Salam Sejahtera<br>Dengan penuh kesyukuran ke hadrat Ilahi, kami</p>
-  <p class="kp rv" style="margin-top:5cqw">Hj Abdellah bin Nahrawi<br>&amp; Hjh Saerah binti Sarbini</p>
-  <p class="it s rv" style="margin:1.5cqw 0">serta</p>
-  <p class="kp rv" style="letter-spacing:.06em;margin-right:-.06em">Yusof bin Ahmad<br>&amp; Selamah binti Hj Abang Abu Bakar</p>
+  <p class="kp rv" id="hostL" style="margin-top:5cqw">Hj Abdellah bin Nahrawi<br>&amp; Hjh Saerah binti Sarbini</p>
+  <p class="it s rv" id="hostS" style="margin:1.5cqw 0">serta</p>
+  <p class="kp rv" id="hostP" style="letter-spacing:.06em;margin-right:-.06em">Yusof bin Ahmad<br>&amp; Selamah binti Hj Abang Abu Bakar</p>
   <p class="it rv" style="margin-top:5cqw">Dengan setulus hati ingin menjemput<br>Tuan / Puan / Encik / Cik</p>
   <p class="guest rv" id="gn2" style="margin-top:1cqw"></p>
   <p class="it rv">ke majlis perkahwinan anakanda kami</p>
@@ -931,7 +932,7 @@ function setupReveal(){const scenes=$$(".scene");
 
 /* ===== Invitation ===== */
 function invite(){
- const n=toName(),grpName=(()=>{try{const u=new URLSearchParams(location.search);return(u.get("kat")?(u.get("n")||u.get("kat")):"").trim()}catch(e){return""}})();window.__grpName=grpName;$("#gname").textContent=n||grpName||"Tetamu Undangan";$("#gn2").textContent=n||grpName||"Tetamu Undangan";$("#btnMap").href=CFG.mapUrl;$("#btnCal").onclick=calModal;
+ const n=toName(),grpName=(()=>{try{const u=new URLSearchParams(location.search);return(u.get("kat")?(u.get("n")||u.get("kat")):"").trim()}catch(e){return""}})();window.__grpName=grpName;$("#gname").textContent=n||grpName||"Tetamu Undangan";$("#gn2").textContent=n||grpName||"Tetamu Undangan";try{hostSide(sideOf(new URLSearchParams(location.search).get("pihak")))}catch(e){}$("#btnMap").href=CFG.mapUrl;$("#btnCal").onclick=calModal;
  const pv=!!window.__to;$("#pvbar").style.display=pv?"block":"none";$("#pvbar").innerHTML=`Pratonton untuk: <b>${esc(window.__to||"")}</b> · <a href="#admin" id="bk" style="color:inherit">Kembali ke admin</a>`;$("#bk").onclick=()=>{window.__to=""};
  if(opened||pv){$("#intro").style.display="none";$("#main").classList.add("show");document.body.classList.remove("lock");$("#mus").style.display="block"}
  else{$("#intro").style.display="flex";$("#intro").classList.remove("gone","open");busy=false;$("#main").classList.remove("show");document.body.classList.add("lock")}
@@ -954,14 +955,17 @@ function groupPick(U){const kat=U.get("kat"),pihak=U.get("pihak")||"";
   sel.innerHTML=`<option value="">Pilih nama anda…</option>`+famOrder(list,by).map(([g,d])=>`<option value="${esc(g.name)}">${d?"\u00a0\u00a0".repeat(d)+"↳ ":""}${esc(g.name)}</option>`).join("");
   sel.onchange=async()=>{const nm=sel.value;if(!nm)return;const x=list.find(g=>g.name===nm);
    $("#gn2").textContent=nm;$("#gname").textContent=nm;try{sessionStorage.setItem("wed_grp_"+kat,nm)}catch(e){}
-   const mine=await getMine(nm);const gg=mine||{name:nm,status:"pending",pax:1,max:x.max,side:x.side};if(!gg.max)gg.max=x.max;if(!gg.side)gg.side=x.side;
+   const mine=await getMine(nm);const gg=mine||{name:nm,status:"pending",pax:1,max:x.max,side:x.side};if(!gg.max)gg.max=x.max;if(!gg.side)gg.side=x.side;hostSide(gg.side);
    if(gg.status!=="pending")thanks(gg,true);else form(nm,gg,true)};
   let prev="";try{prev=sessionStorage.getItem("wed_grp_"+kat)||""}catch(e){}
   if(prev&&list.some(g=>g.name===prev)){sel.value=prev;sel.onchange()}})}
+/* Only the guest's own side's parents invite them: bride's guests see Yusof & Selamah, groom's guests see Hj Abdellah & Hjh Saerah */
+function hostSide(sd){const L=$("#hostL"),S=$("#hostS"),P=$("#hostP");if(!L||!S||!P)return;
+ L.hidden=sd==="P";P.hidden=sd==="L";S.hidden=sd==="L"||sd==="P";P.style.marginTop=sd==="P"?"5cqw":""}
 function form(n,g,grp){
  const U=(()=>{try{return new URLSearchParams(location.search)}catch(e){return new Map()}})();
  if(!n&&U.get("kat")){groupPick(U);return}
- const lim=Math.min(20,Math.max(1,(g&&+g.max)||+U.get("pax")||CFG.publicMaxPax)),fromLink=!!n,sideSet=(g&&g.side)||sideOf(U.get("pihak"));
+ const lim=Math.min(20,Math.max(1,(g&&+g.max)||+U.get("pax")||CFG.publicMaxPax)),fromLink=!!n,sideSet=(g&&g.side)||sideOf(U.get("pihak"));if(sideSet)hostSide(sideSet);
  const opts=Array.from({length:lim},(_,i)=>`<option value="${i+1}">Jumlah pax: ${i+1}</option>`).join("");
  $("#rbox").innerHTML=`<form id="rf" class="grid gap-3" novalidate><input class="inp" id="rn" value="${esc(n||"")}" placeholder="Nama" aria-label="Nama" autocomplete="name"${fromLink?" readonly":""}>
  <div class="grid grid-cols-2 gap-2"><label><input type="radio" name="at" value="yes" class="sr-only" checked><span class="pill">Hadir</span></label><label><input type="radio" name="at" value="no" class="sr-only"><span class="pill">Tidak Hadir</span></label></div>
@@ -979,7 +983,7 @@ function form(n,g,grp){
   const b=$("#sb");b.disabled=true;b.textContent="Menghantar…";
   try{await act("rsvp",{name,pax,status:st,side});const wish=$("#wt").value.trim();if(wish){await act("wish",{name,text:wish});wall()}thanks({name,status:st,pax:pax||1,side,max:lim},grp);drawStats();toast("✓ RSVP anda berjaya dihantar. Terima kasih!")}
   catch(err){b.disabled=false;b.textContent="Hantar";$("#er").textContent="Gagal menghantar. Semak sambungan internet dan cuba lagi."}}}
-function thanks(g,grp){const y=g.status==="yes";
+function thanks(g,grp){try{if(g&&g.side)hostSide(g.side)}catch(e){}const y=g.status==="yes";
  $("#rbox").innerHTML=`<div class="flex flex-col gap-3" style="align-items:center"><p class="lead" style="margin:0">${y?"Terima kasih, kami nantikan kehadiran anda":"Terima kasih atas doa anda"}</p><span class="bdg b-yes" style="align-self:center">✓ RSVP berjaya dihantar</span><p style="margin:0">${esc(g.name)} · ${SL[g.status]}${y?" · "+g.pax+" pax":""}${g.side?" · Pihak "+(g.side==="L"?"Lelaki":"Perempuan"):""}</p><button class="btn ghost" id="chg">Ubah jawapan</button></div>`;
  $("#chg").onclick=()=>form(g.name,g,grp)}
 
