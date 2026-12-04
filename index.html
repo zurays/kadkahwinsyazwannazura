@@ -858,7 +858,7 @@ function enterCard(){if(opened||busy)return;busy=true;intro.classList.add("open"
   try{setupReveal()}catch(e){$$(".scene").forEach(s=>s.classList.add("in"))}},250);
  setTimeout(()=>{intro.classList.add("gone")},1700);
  setTimeout(()=>{intro.style.display="none"},2500);
- setTimeout(()=>{try{AutoScroll.start()}catch(e){}},3200);
+ setTimeout(()=>{try{AutoScroll.start()}catch(e){}},1500);
  try{music(true)}catch(e){} /* some phones/in-app browsers refuse audio: never let that stop the card opening */}
 $("#openBtn").onclick=enterCard;
 intro.addEventListener("wheel",e=>{if(e.deltaY>20)enterCard()},{passive:true});
@@ -866,15 +866,17 @@ let touchY=null;intro.addEventListener("touchstart",e=>{touchY=e.touches[0].clie
 intro.addEventListener("touchend",e=>{if(touchY!==null&&touchY-e.changedTouches[0].clientY>50)enterCard();touchY=null},{passive:true});
 
 /* ===== Auto-scroll: the card glides down slowly by itself; a touch or scroll pauses it, it carries on after a few seconds ===== */
-const AutoScroll=(()=>{let on=false,want=true,raf=0,last=0,acc=0,idleT=0,paused=false;
+const AutoScroll=(()=>{let on=false,want=true,raf=0,last=0,pos=-1,ramp=0,idleT=0,paused=false;
  const btn=()=>$("#asc"),se=()=>document.scrollingElement||document.documentElement;
- const speed=()=>Math.max(40,Math.min(100,innerHeight*.075)); /* px per second */
+ const speed=()=>Math.max(60,Math.min(140,innerHeight*.11)); /* px per second */
  const blocked=()=>!!document.querySelector(".modal-bg")||/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"");
  const paint=()=>{const b=btn();if(!b)return;b.classList.toggle("off",!want);b.setAttribute("aria-pressed",want?"true":"false")};
  function step(t){raf=requestAnimationFrame(step);if(!last){last=t;return}const dt=Math.min(.1,(t-last)/1000);last=t;
-  if(!want||paused||blocked())return;const el=se(),max=el.scrollHeight-innerHeight;if(el.scrollTop>=max-2){want=false;paint();return}
-  acc+=speed()*dt;const n=Math.floor(acc);if(n>=1){acc-=n;el.scrollTop=el.scrollTop+n}}
- const hold=()=>{paused=true;clearTimeout(idleT);idleT=setTimeout(()=>{paused=false;last=0},4000)};
+  if(!want||paused||blocked()){pos=-1;ramp=0;return}const el=se(),max=el.scrollHeight-innerHeight;if(el.scrollTop>=max-2){want=false;paint();return}
+  /* keep an exact (sub-pixel) position so the movement is smooth, and ease in over ~0.8 s */
+  if(pos<0||Math.abs(el.scrollTop-pos)>4)pos=el.scrollTop;ramp=Math.min(1,ramp+dt/.8);const e=ramp*ramp*(3-2*ramp);
+  pos=Math.min(max,pos+speed()*e*dt);window.scrollTo(0,pos)}
+ const hold=()=>{paused=true;pos=-1;ramp=0;clearTimeout(idleT);idleT=setTimeout(()=>{paused=false;last=0},4000)};
  function start(){if(on)return;on=true;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)want=false}catch(e){}
   const b=btn();if(b){b.style.display="block";b.onclick=e=>{e.stopPropagation();want=!want;paused=false;last=0;if(want&&se().scrollTop>=se().scrollHeight-innerHeight-2)se().scrollTop=0;paint()}}
   ["touchstart","wheel","keydown","mousedown"].forEach(ev=>addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest("#asc"))return;hold()},{passive:true}));
