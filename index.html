@@ -579,7 +579,7 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 #svchip{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;font:600 .8rem -apple-system,system-ui,sans-serif;padding:.4rem .85rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.15);transition:opacity .4s;pointer-events:none}
 #svchip.busy{background:#fff;color:#ff9500}#svchip.ok{background:#fff;color:#248a3d}#svchip.hide{opacity:0}
 .to .script{color:#f3dca6!important;text-shadow:0 0 10px rgba(243,220,166,.35)}.to .script::before,.to .script::after{content:'';display:block;width:45%;height:1px;margin:1.6cqw auto;background:linear-gradient(90deg,transparent,#e8cf98,transparent)}
-.modal .nt-h{font-size:14px!important;letter-spacing:.1em;margin:0}.modal .nt-p{margin:8px 0 14px!important;font-size:13.5px!important;line-height:1.6!important}.modal .nt-b{font-size:12.5px!important;padding:7px 18px!important}.modal-bg .modal.pc{max-width:360px;padding:16px 18px}
+.modal .nt-h{font-size:14px!important;letter-spacing:.1em;margin:0}.modal .nt-p{margin:8px 0 14px!important;font-size:13.5px!important;line-height:1.6!important}
 .ct-list{display:grid;gap:.5rem;padding:.8rem 1rem}.ct-row{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}.ct-row span{color:var(--lbl2,#666);font-variant-numeric:tabular-nums}.ct-ed-row{display:grid;gap:.4rem}.ct-n{margin:0;font-size:.78rem;font-weight:600;color:var(--lbl2,#666)}
 </style>
 </head>
@@ -892,7 +892,8 @@ function setupReveal(){const scenes=$$(".scene");
  if(!("IntersectionObserver" in window)){scenes.forEach(c=>c.classList.add("in"));$$(".rv").forEach(r=>r.classList.add("on"));return}
  /* the frame fades in when its section arrives; each line of text then fades in only as it scrolls into view (like the video) */
  if(!revealIO)revealIO=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;
-   if(t.classList.contains("rv")){t.style.setProperty("--d",(k++*140)+"ms");t.classList.add("on")}else t.classList.add("in");revealIO.unobserve(t)})},{threshold:0,rootMargin:"0px 0px -14% 0px"});
+   if(t.classList.contains("rv")){t.style.setProperty("--d",(k++*140)+"ms");t.classList.add("on")}else t.classList.add("in");revealIO.unobserve(t)})},{threshold:0,rootMargin:"0px 0px -45% 0px"});
+ if(!window.__rvEnd){window.__rvEnd=1;addEventListener("scroll",()=>{const se=document.scrollingElement||document.documentElement;if(innerHeight+se.scrollTop>=se.scrollHeight-60)$$(".rv:not(.on)").forEach(r=>{const b=r.getBoundingClientRect();if(b.top<innerHeight)r.classList.add("on")})},{passive:true})}
  scenes.forEach(c=>{if(!c.dataset.obs){c.dataset.obs="1";revealIO.observe(c)}});
  $$(".rv").forEach(r=>{if(!r.dataset.obs){r.dataset.obs="1";revealIO.observe(r)}})}
 
