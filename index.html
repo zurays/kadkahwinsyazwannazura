@@ -74,8 +74,8 @@ input:checked+.pill{background:var(--burgundy);color:var(--parch)}
 .note{font-size:clamp(12px,3.2cqw,14.5px)!important;font-weight:500;opacity:.85}
 
 /* Blur-in text animation like the video */
-.rv{opacity:0;filter:blur(8px);transform:translateY(10px);transition:opacity 1s ease,filter 1s ease,transform 1s ease;transition-delay:calc(var(--i,0)*110ms)}
-.in .rv{opacity:1;filter:none;transform:none}
+.rv{opacity:0;filter:blur(8px);transform:translateY(14px);transition:opacity 1.5s ease,filter 1.5s ease,transform 1.5s ease;transition-delay:var(--d,0ms)}
+.rv.on{opacity:1;filter:none;transform:none}
 
 /* ===== Scene 1: oval cover — always fits the screen height (text scales with the picture) ===== */
 #cover{position:relative;display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100svh;overflow:hidden;padding:0 0 4rem;margin:0 0 0 calc(50% - 50vw);container-type:inline-size;width:100vw}
@@ -579,11 +579,14 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 #svchip{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;font:600 .8rem -apple-system,system-ui,sans-serif;padding:.4rem .85rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.15);transition:opacity .4s;pointer-events:none}
 #svchip.busy{background:#fff;color:#ff9500}#svchip.ok{background:#fff;color:#248a3d}#svchip.hide{opacity:0}
 .to .script{color:#f3dca6!important;text-shadow:0 0 10px rgba(243,220,166,.35)}.to .script::before,.to .script::after{content:'';display:block;width:45%;height:1px;margin:1.6cqw auto;background:linear-gradient(90deg,transparent,#e8cf98,transparent)}
-.deco{--pb:calc(var(--pt) + 2cqw)}
 .modal .nt-h{font-size:14px!important;letter-spacing:.1em;margin:0}.modal .nt-p{margin:8px 0 14px!important;font-size:13.5px!important;line-height:1.6!important}.modal .nt-b{font-size:12.5px!important;padding:7px 18px!important}.modal-bg .modal.pc{max-width:360px;padding:16px 18px}
 .ct-list{display:grid;gap:.5rem;padding:.8rem 1rem}.ct-row{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}.ct-row span{color:var(--lbl2,#666);font-variant-numeric:tabular-nums}.ct-ed-row{display:grid;gap:.4rem}.ct-n{margin:0;font-size:.78rem;font-weight:600;color:var(--lbl2,#666)}
 #salam .par{max-width:64cqw;margin-left:auto;margin-right:auto}
-#rsvp{--pb:50cqw}
+/* Corner frame with long legs that hug the text (top + mirrored bottom) */
+.deco,#salam,#tarikh,#doa,#penutup,#rsvp,#ucapan{--pt:18cqw;--pb:18cqw}
+.deco{min-height:0;justify-content:flex-start;padding-left:15cqw;padding-right:15cqw}
+.deco::before,.deco::after{height:76.85cqw;background-image:url("hiasan-panjang.jpg")!important;-webkit-mask-image:linear-gradient(#000 80%,transparent 97%)!important;mask-image:linear-gradient(#000 80%,transparent 97%)!important}
+#doa .t br{display:none}
 </style>
 </head>
 <body class="lock">
@@ -591,7 +594,7 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 <script>function monoFb(i){i.style.visibility="hidden"}
 /* Backup opener: only used if the main script below could not start on this browser */
 function openFallback(){try{var i=document.getElementById("intro"),m=document.getElementById("main");i.style.display="none";m.classList.add("show");m.style.display="block";
- document.body.classList.remove("lock");var s=document.querySelectorAll(".scene");for(var k=0;k<s.length;k++)s[k].classList.add("in");
+ document.body.classList.remove("lock");var s=document.querySelectorAll(".scene");for(var k=0;k<s.length;k++)s[k].classList.add("in");var r=document.querySelectorAll(".rv");for(var k=0;k<r.length;k++)r[k].classList.add("on");
  var n=document.getElementById("nav");if(n)n.style.display="flex";var a=document.getElementById("bgm");if(a&&a.play){var r=a.play();if(r&&r.catch)r.catch(function(){})}}catch(e){}}</script>
 
 <section id="intro" aria-label="Pintu masuk undangan">
@@ -682,8 +685,8 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
  <!-- Doa (last section) -->
  <section class="scene deco" id="doa">
   <img class="bism rv" src="bismillah.png" alt="Bismillahirrahmanirrahim">
-  <p class="t rv" style="margin-top:0">Ya Allah Ya Tuhan kami,<br>Kurniakanlah kepada mereka zuriat<br>yang soleh dan solehah, serta rezeki<br>yang luas dan diberkati. Lindungilah<br>mereka daripada segala fitnah, dugaan<br>yang melemahkan, dan godaan yang<br>menyesatkan.</p>
-  <p class="t rv" style="margin-top:5cqw">Ya Allah Yang Maha Pengampun,<br>Jadikanlah rumah tangga ini sebagai<br>taman-taman syurga, tempat berlindung<br>dari keletihan dunia. Peliharalah mereka<br>dalam iman, dan himpunkanlah mereka<br>semula di syurga-Mu nanti,<br>sebagaimana Engkau himpunkan<br>mereka hari ini dalam ikatan yang halal.</p>
+  <p class="t rv" style="margin-top:0">Ya Allah Ya Tuhan kami, <br>Kurniakanlah kepada mereka zuriat <br>yang soleh dan solehah, serta rezeki <br>yang luas dan diberkati. Lindungilah <br>mereka daripada segala fitnah, dugaan <br>yang melemahkan, dan godaan yang <br>menyesatkan.</p>
+  <p class="t rv" style="margin-top:5cqw">Ya Allah Yang Maha Pengampun, <br>Jadikanlah rumah tangga ini sebagai <br>taman-taman syurga, tempat berlindung <br>dari keletihan dunia. Peliharalah mereka <br>dalam iman, dan himpunkanlah mereka <br>semula di syurga-Mu nanti, <br>sebagaimana Engkau himpunkan <br>mereka hari ini dalam ikatan yang halal.</p>
   <p class="t rv" style="margin-top:5cqw"><i>Amin Ya Rabbal 'Alamin.</i></p>
  </section>
 
@@ -860,7 +863,7 @@ const intro=$("#intro");let busy=false;
 function enterCard(){if(opened||busy)return;busy=true;intro.classList.add("open");
  /* the card is shown underneath straight away, then the two doors slide apart to reveal it */
  setTimeout(()=>{opened=true;$("#main").classList.add("show");document.body.classList.remove("lock");$("#mus").style.display="block";scrollTo(0,0);
-  try{setupReveal()}catch(e){$$(".scene").forEach(s=>s.classList.add("in"))}},250);
+  try{setupReveal()}catch(e){$$(".scene").forEach(s=>s.classList.add("in"));$$(".rv").forEach(r=>r.classList.add("on"))}},250);
  setTimeout(()=>{intro.classList.add("gone")},1700);
  setTimeout(()=>{intro.style.display="none"},2500);
  setTimeout(()=>{try{AutoScroll.start()}catch(e){}},1500);
@@ -874,7 +877,7 @@ intro.addEventListener("touchend",e=>{if(touchY!==null&&touchY-e.changedTouches[
 const AutoScroll=(()=>{let on=false,want=true,raf=0,last=0,pos=-1,ramp=0,idleT=0,paused=false;
  const btn=()=>$("#asc"),se=()=>document.scrollingElement||document.documentElement;
  const isPhone=()=>{try{return matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700}catch(e){return innerWidth<700}};
- const speed=()=>isPhone()?Math.max(32,Math.min(55,innerHeight*.055)):Math.max(60,Math.min(140,innerHeight*.11)); /* px per second: a little slower on phones */ /* px per second */
+ const speed=()=>isPhone()?Math.max(32,Math.min(55,innerHeight*.055)):Math.max(45,Math.min(100,innerHeight*.08)); /* px per second: a little slower on phones */ /* px per second */
  const blocked=()=>!!document.querySelector(".modal-bg")||/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"");
  const paint=()=>{const b=btn();if(!b)return;b.classList.toggle("off",!want);b.setAttribute("aria-pressed",want?"true":"false")};
  function step(t){raf=requestAnimationFrame(step);if(!last){last=t;return}const dt=Math.min(.1,(t-last)/1000);last=t;
@@ -892,10 +895,12 @@ const AutoScroll=(()=>{let on=false,want=true,raf=0,last=0,pos=-1,ramp=0,idleT=0
 /* ===== Scroll animation: each scene's lines blur in one after another, like the video ===== */
 let revealIO=null;
 function setupReveal(){const scenes=$$(".scene");
- scenes.forEach(s=>[...s.querySelectorAll(".rv")].forEach((el,i)=>el.style.setProperty("--i",Math.min(i,14))));
- if(!("IntersectionObserver" in window)){scenes.forEach(c=>c.classList.add("in"));return}
- if(!revealIO)revealIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");revealIO.unobserve(e.target)}}),{threshold:.15});
- scenes.forEach(c=>{if(!c.dataset.obs){c.dataset.obs="1";revealIO.observe(c)}})}
+ if(!("IntersectionObserver" in window)){scenes.forEach(c=>c.classList.add("in"));$$(".rv").forEach(r=>r.classList.add("on"));return}
+ /* the frame fades in when its section arrives; each line of text then fades in only as it scrolls into view (like the video) */
+ if(!revealIO)revealIO=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;
+   if(t.classList.contains("rv")){t.style.setProperty("--d",(k++*140)+"ms");t.classList.add("on")}else t.classList.add("in");revealIO.unobserve(t)})},{threshold:0,rootMargin:"0px 0px -14% 0px"});
+ scenes.forEach(c=>{if(!c.dataset.obs){c.dataset.obs="1";revealIO.observe(c)}});
+ $$(".rv").forEach(r=>{if(!r.dataset.obs){r.dataset.obs="1";revealIO.observe(r)}})}
 
 /* ===== Invitation ===== */
 function invite(){
