@@ -589,6 +589,7 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 .open-pill{animation:pillmove 2.4s ease-in-out infinite}
 .open-pill:active{animation:none}
 @keyframes pillmove{0%,100%{transform:translateY(0);box-shadow:0 6px 16px rgba(0,0,0,.35),0 0 0 0 rgba(255,240,220,.35)}50%{transform:translateY(-6px);box-shadow:0 10px 20px rgba(0,0,0,.35),0 0 0 8px rgba(255,240,220,0)}}
+.deco.in:not(.inb)::after{opacity:0}
 </style>
 </head>
 <body class="lock">
@@ -596,7 +597,7 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 <script>function monoFb(i){i.style.visibility="hidden"}
 /* Backup opener: only used if the main script below could not start on this browser */
 function openFallback(){try{var i=document.getElementById("intro"),m=document.getElementById("main");i.style.display="none";m.classList.add("show");m.style.display="block";
- document.body.classList.remove("lock");var s=document.querySelectorAll(".scene");for(var k=0;k<s.length;k++)s[k].classList.add("in");var r=document.querySelectorAll(".rv");for(var k=0;k<r.length;k++)r[k].classList.add("on");
+ document.body.classList.remove("lock");var s=document.querySelectorAll(".scene");for(var k=0;k<s.length;k++){s[k].classList.add("in");s[k].classList.add("inb")}var r=document.querySelectorAll(".rv");for(var k=0;k<r.length;k++)r[k].classList.add("on");
  var n=document.getElementById("nav");if(n)n.style.display="flex";var a=document.getElementById("bgm");if(a&&a.play){var r=a.play();if(r&&r.catch)r.catch(function(){})}}catch(e){}}</script>
 
 <section id="intro" aria-label="Pintu masuk undangan">
@@ -871,7 +872,7 @@ const intro=$("#intro");let busy=false;
 function enterCard(){if(opened||busy)return;busy=true;intro.classList.add("open");
  /* the card is shown underneath straight away, then the two doors slide apart to reveal it */
  setTimeout(()=>{opened=true;$("#main").classList.add("show");document.body.classList.remove("lock");$("#mus").style.display="block";scrollTo(0,0);
-  try{setupReveal()}catch(e){$$(".scene").forEach(s=>s.classList.add("in"));$$(".rv").forEach(r=>r.classList.add("on"))}},250);
+  try{setupReveal()}catch(e){rvAll()}},250);
  setTimeout(()=>{intro.classList.add("gone")},1700);
  setTimeout(()=>{intro.style.display="none"},2500);
  setTimeout(()=>{try{AutoScroll.start()}catch(e){}},1500);
@@ -902,13 +903,22 @@ const AutoScroll=(()=>{let on=false,want=true,raf=0,last=0,pos=-1,ramp=0,idleT=0
 
 /* ===== Scroll animation: each scene's lines blur in one after another, like the video ===== */
 let revealIO=null;
+/* Lines that appear together (indexes of the .rv items in each section). The first group also brings in the top frame. */
+const RV_GROUPS={salam:[[0],[1],[2],[3],[4],[5],[6],[7],[8,9],[10],[11,12]],tarikh:[[0,1],[2,3,4],[5,6],[7,8]],rsvp:[[0,1],[2,3]],ucapan:[[0,1],[2]],penutup:[[0,1],[2]],doa:[[0],[1],[2],[3]]};
+function rvGroup(el){const sc=el.closest(".scene");if(!sc)return{els:[el],sc:null,first:false,last:false};
+ const all=[...sc.querySelectorAll(".rv")],i=all.indexOf(el),G=(RV_GROUPS[sc.id]||[]).map(g=>g.filter(k=>k<all.length));
+ let gi=G.findIndex(g=>g.includes(i));const idx=gi<0?[i]:G[gi];const firstIdx=G.length?Math.min(...G[0]):0;
+ const maxIdx=all.length-1;return{els:idx.map(k=>all[k]).filter(Boolean),sc,first:idx.includes(firstIdx)||i===0,last:idx.includes(maxIdx)}}
+function rvShow(el,delay){const g=rvGroup(el);g.els.forEach(x=>{x.style.setProperty("--d",delay+"ms");x.classList.add("on");if(revealIO)revealIO.unobserve(x)});
+ if(g.sc){if(g.first||!g.sc.classList.contains("deco"))g.sc.classList.add("in");if(g.last)g.sc.classList.add("inb")}}
+function rvAll(){$$(".scene").forEach(c=>c.classList.add("in","inb"));$$(".rv").forEach(r=>r.classList.add("on"))}
 function setupReveal(){const scenes=$$(".scene");
- if(!("IntersectionObserver" in window)){scenes.forEach(c=>c.classList.add("in"));$$(".rv").forEach(r=>r.classList.add("on"));return}
- /* the frame fades in when its section arrives; each line of text then fades in only as it scrolls into view (like the video) */
+ if(!("IntersectionObserver" in window)){rvAll();return}
+ /* each group of lines fades in as it scrolls into view (like the video); the top frame comes with the first group, the bottom flowers with the last */
  if(!revealIO)revealIO=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;
-   if(t.classList.contains("rv")){t.style.setProperty("--d",(k++*140)+"ms");t.classList.add("on")}else t.classList.add("in");revealIO.unobserve(t)})},{threshold:0,rootMargin:"0px 0px -25% 0px"});
- if(!window.__rvEnd){window.__rvEnd=1;addEventListener("scroll",()=>{const se=document.scrollingElement||document.documentElement;if(innerHeight+se.scrollTop>=se.scrollHeight-60)$$(".rv:not(.on)").forEach(r=>{const b=r.getBoundingClientRect();if(b.top<innerHeight)r.classList.add("on")})},{passive:true})}
- scenes.forEach(c=>{if(!c.dataset.obs){c.dataset.obs="1";revealIO.observe(c)}});
+   if(t.classList.contains("rv")){if(!t.classList.contains("on"))rvShow(t,k++*160)}else{t.classList.add("in");revealIO.unobserve(t)}})},{threshold:0,rootMargin:"0px 0px -25% 0px"});
+ if(!window.__rvEnd){window.__rvEnd=1;addEventListener("scroll",()=>{const se=document.scrollingElement||document.documentElement;if(innerHeight+se.scrollTop>=se.scrollHeight-60)$$(".rv:not(.on)").forEach(r=>{const b=r.getBoundingClientRect();if(b.top<innerHeight)rvShow(r,0)})},{passive:true})}
+ scenes.forEach(c=>{if(!c.classList.contains("deco")&&!c.dataset.obs){c.dataset.obs="1";revealIO.observe(c)}});
  $$(".rv").forEach(r=>{if(!r.dataset.obs){r.dataset.obs="1";revealIO.observe(r)}})}
 
 /* ===== Invitation ===== */
