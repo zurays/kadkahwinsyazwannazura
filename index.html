@@ -576,6 +576,8 @@ body.adm-on .modal .fm-add .inp{background:rgba(118,118,128,.12);padding:.5rem .
 body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-width:min(900px,96vw);width:96vw}
 .tgt-ed{border:0;background:rgba(0,122,255,.1)!important;color:#007aff!important;border-radius:6px;padding:0 .35rem;font-size:.8rem;cursor:pointer;margin-left:.2rem}
 .cat-row .cat-del{flex:none;white-space:nowrap;color:#ff3b30!important;background:rgba(255,59,48,.1)!important}.cat-del[hidden]{display:none!important}
+#svchip{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;font:600 .8rem -apple-system,system-ui,sans-serif;padding:.4rem .85rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.15);transition:opacity .4s;pointer-events:none}
+#svchip.busy{background:#fff;color:#ff9500}#svchip.ok{background:#fff;color:#248a3d}#svchip.hide{opacity:0}
 </style>
 </head>
 <body class="lock">
@@ -688,7 +690,7 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
 <script>
 /* ===== CONFIG: edit these ===== */
 /* Paste your Google Apps Script Web App URL (ends with /exec). Leave empty for demo mode (data stays in this browser only). */
-const GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/AKfycbyUv4DEi3qGBgQs3BiEp3nJdWQ0GzQy8bMOktAJakv8mRfboOmndupNHLRY0qAEC-TGLQ/exec";
+const GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/AKfycby73Sc-E99cE2lawapeR0-GdeGlEmE8dcg1QV9OfwRXZj3dOQu4k2lE0vdRDmtoZetfZQ/exec";
 const CFG={date:new Date(2027,7,29,10,0,0),
  venue:"Arcum Tent, Majma Mall, Lorong P. Ramlee 5A, 93400 Kuching, Sarawak",
  mapUrl:"https://www.google.com/maps/search/?api=1&query=Arcum+Tent+Majma+Mall+Kuching", /* replace with the exact Google Maps link */
@@ -746,7 +748,7 @@ async function remotePost(action,data,tries=2){let r,txt;
 async function remoteGet(q){const r=await fetch(GOOGLE_SCRIPT_URL+"?"+q);return r.json()}
 const guestsFromSheet=a=>normalize((a||[]).map(r=>({id:String(r.name).trim().toLowerCase(),name:r.name,pax:r.pax,status:fromRsvp(r.rsvp),table:r.table,side:sideOf(r.side),max:r.max,cat:r.cat,arrived:r.checkin?Date.parse(r.checkin):null,submittedAt:r.submitted?Date.parse(r.submitted):0,sent:r.sent?Date.parse(r.sent)||1:0,under:r.under||""})));
 const wishesFromSheet=a=>(a||[]).map(w=>({name:w.name,text:w.text,at:w.time?Date.parse(w.time):0}));
-async function loadAdmin(){if(!REMOTE()){loadLocal();return}const j=await remoteGet("action=list&key="+encodeURIComponent(CFG.adminPassword));if(!j.ok)throw new Error(j.error||"Tidak dibenarkan");window.__sv=+j.version||0;if(j.layout!==undefined&&Date.now()-(window.__lyDirty||0)>8000&&!window.__dragging&&!window.__lyEdit){window.__layoutRaw=j.layout;layout=null}guests=guestsFromSheet(j.guests);wishes=wishesFromSheet(j.wishes)}
+async function loadAdmin(){if(!REMOTE()){loadLocal();return}const j=await remoteGet("action=list&key="+encodeURIComponent(CFG.adminPassword));if(!j.ok)throw new Error(j.error||"Tidak dibenarkan");window.__sv=+j.version||0;if(j.layout!==undefined&&Date.now()-(window.__lyDirty||0)>8000&&!window.__dragging&&!window.__lyEdit){window.__layoutRaw=j.layout;layout=null}if(!SAVEQ.busy&&!SAVEQ.list.length&&Date.now()-SAVEQ.changed>3000)guests=guestsFromSheet(j.guests);wishes=wishesFromSheet(j.wishes)}
 async function loadPublic(){if(!REMOTE()){loadLocal();return}const j=await remoteGet("action=wishes");if(j.ok)wishes=wishesFromSheet(j.wishes)}
 async function getMine(n){if(!n)return null;if(!REMOTE())return guests.find(x=>same(x.name,n))||null;
  try{const j=await remoteGet("action=status&name="+encodeURIComponent(n));if(j.ok&&j.found)return{name:n,status:fromRsvp(j.rsvp),pax:+j.pax||1,max:+j.max||0,side:sideOf(j.side)}}catch(e){}return null}
@@ -781,8 +783,25 @@ function applyLocal(a,d,r){const find=n=>guests.find(g=>same(g.name,n));
   else if(a==="uncheckin")g.arrived=null;
   else if(a==="delete")guests=guests.filter(x=>x!==g)}
  save();return{ok:true}}
+addEventListener("beforeunload",e=>{if(SAVEQ.busy||SAVEQ.list.length){e.preventDefault();e.returnValue=""}});
+/* Admin changes show on screen straight away and are saved to Google Sheet in the background, one after another */
+const SAVEQ={list:[],busy:false,changed:0};
+const OPTIMISTIC=new Set(["add","update","delete","table","sent","uncheckin"]);
+function saveChip(){let c=document.getElementById("svchip");if(!document.body.classList.contains("adm-on")){if(c)c.remove();return}
+ if(!c){c=document.createElement("div");c.id="svchip";document.body.appendChild(c)}
+ const n=SAVEQ.list.length;c.className=n?"busy":"ok";c.textContent=n?admTr("Saving…")+(n>1?" ("+n+")":""):admTr("✓ All changes saved");
+ clearTimeout(c._t);if(!n)c._t=setTimeout(()=>{c.classList.add("hide")},1800)}
+async function runQueue(){if(SAVEQ.busy)return;SAVEQ.busy=true;
+ while(SAVEQ.list.length){const job=SAVEQ.list[0];saveChip();
+  try{const r=await remotePost(job.action,job.payload);if(!r.ok&&r.error!=="already")throw new Error(r.error||"Server error")}
+  catch(err){SAVEQ.list=[];SAVEQ.busy=false;SAVEQ.changed=0;toast("Error: "+admTr("Could not save")+" — "+err.message);
+   try{await loadAdmin();if(typeof refresh==="function")refresh()}catch(e){}saveChip();return}
+  SAVEQ.list.shift();SAVEQ.changed=Date.now()}
+ SAVEQ.busy=false;saveChip()}
 async function act(action,d){
  if(!REMOTE())return applyLocal(action,d,{});
+ if(OPTIMISTIC.has(action)){const r0=applyLocal(action,d,{});if(r0&&r0.ok===false)throw new Error(r0.error||"Guest not found");
+  SAVEQ.list.push({action,payload:{...d,rsvp:d.rsvp!==undefined?d.rsvp:toRsvp(d.status),pihak:d.side!==undefined?(SIDE[d.side]||""):undefined,kategori:d.cat}});SAVEQ.changed=Date.now();saveChip();runQueue();return r0}
  const r=await remotePost(action,{...d,rsvp:d.rsvp!==undefined?d.rsvp:toRsvp(d.status),pihak:d.side!==undefined?(SIDE[d.side]||""):undefined,kategori:d.cat});
  if(r.error==="already"){const g=guests.find(x=>same(x.name,d.name));if(g&&r.time)g.arrived=Date.parse(r.time);return r}
  if(!r.ok)throw new Error(r.error||"Ralat pelayan");
@@ -808,7 +827,11 @@ function music(on){playing=on;const b=$("#mus");b.classList.toggle("on",on);b.se
 $("#mus").onclick=()=>music(!playing);
 
 /* ===== Password gate: guards BOTH #admin and #checkin ===== */
+/* From 27 Aug 2027 (Malaysia time) the Check-in page opens without a password; Admin always needs it */
+const CHECKIN_FREE_FROM=Date.parse("2027-08-27T00:00:00+08:00");
+const checkinFree=()=>location.hash==="#checkin"&&Date.now()>=CHECKIN_FREE_FROM;
 function gate(next){let ok=false;try{ok=sessionStorage.getItem("wed_admin")==="1"}catch(e){ok=!!mem.adm}
+ if(checkinFree()){next();return}
  if(ok){next();return}
  const who=location.hash==="#checkin"?"Check-in":"Admin";
  $("#tool").innerHTML=`<div class="flex" style="min-height:90vh;align-items:center;justify-content:center"><form id="lg" class="pc pop" style="width:100%;max-width:380px;text-align:center;display:grid;gap:.8rem;padding:1.6rem"><img class="mono" style="margin:0 auto;width:110px" src="initial.png" alt="Monogram S &amp; N" onerror="monoFb(this)"><h1 style="color:var(--burgundy)">${who}</h1><p style="margin:0;font-size:1rem">Please enter the admin password to continue.</p>
@@ -844,7 +867,7 @@ intro.addEventListener("touchend",e=>{if(touchY!==null&&touchY-e.changedTouches[
 /* ===== Auto-scroll: the card glides down slowly by itself; a touch or scroll pauses it, it carries on after a few seconds ===== */
 const AutoScroll=(()=>{let on=false,want=true,raf=0,last=0,acc=0,idleT=0,paused=false;
  const btn=()=>$("#asc"),se=()=>document.scrollingElement||document.documentElement;
- const speed=()=>Math.max(24,Math.min(60,innerHeight*.045)); /* px per second */
+ const speed=()=>Math.max(40,Math.min(100,innerHeight*.075)); /* px per second */
  const blocked=()=>!!document.querySelector(".modal-bg")||/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"");
  const paint=()=>{const b=btn();if(!b)return;b.classList.toggle("off",!want);b.setAttribute("aria-pressed",want?"true":"false")};
  function step(t){raf=requestAnimationFrame(step);if(!last){last=t;return}const dt=Math.min(.1,(t-last)/1000);last=t;
@@ -949,7 +972,7 @@ const ADM_BM={
 "Number of guests added in each category. Click a row to see those guests in the list below. Drag ⠿ to change the order.":"Bilangan tetamu dalam setiap kategori. Klik baris untuk melihat tetamu tersebut dalam senarai di bawah. Seret ⠿ untuk menukar susunan.",
 "Or drag the ◢ corner of the selected item to resize it.":"Atau tarik penjuru ◢ pada item yang dipilih untuk ubah saiz.",
 "Tap ✎ Edit layout to change":"Tekan ✎ Edit susun atur untuk menukar",
-"Use ＋ to zoom in, then swipe the plan to move around.":"Tekan ＋ untuk zum, kemudian leret pelan untuk bergerak.","Fit":"Muat","Zoom":"Zum","🗺 Floor plan":"🗺 Pelan dewan","📍 Show on plan":"📍 Tunjuk di pelan","Floor plan":"Pelan dewan","The table is highlighted on the plan.":"Meja ditanda pada pelan.","Hall layout":"Susun atur dewan","No floor plan yet.":"Belum ada pelan dewan.","Expected number of guests (pax) for the wedding:":"Jangkaan jumlah tetamu (pax) untuk majlis:","Please enter a number":"Sila masukkan nombor","Target updated to":"Sasaran dikemas kini kepada","Change the expected number of guests":"Tukar jangkaan jumlah tetamu","Error: No connection to Google Sheet. Check your internet and try again.":"Ralat: Tiada sambungan ke Google Sheet. Semak internet dan cuba lagi.","Same name already exists":"Nama yang sama sudah ada","Add something to tell them apart, e.g. “(Kawan)” or their full name.":"Tambah sesuatu untuk membezakan, cth. “(Kawan)” atau nama penuh.","Name shown on the card & in the message":"Nama yang dipaparkan pada kad & dalam mesej","Leave empty to use the category name. E.g. type “Keluarga Nahrawi”.":"Biarkan kosong untuk guna nama kategori. Cth. taip “Keluarga Nahrawi”."
+"Use ＋ to zoom in, then swipe the plan to move around.":"Tekan ＋ untuk zum, kemudian leret pelan untuk bergerak.","Fit":"Muat","Zoom":"Zum","🗺 Floor plan":"🗺 Pelan dewan","📍 Show on plan":"📍 Tunjuk di pelan","Floor plan":"Pelan dewan","The table is highlighted on the plan.":"Meja ditanda pada pelan.","Hall layout":"Susun atur dewan","No floor plan yet.":"Belum ada pelan dewan.","Expected number of guests (pax) for the wedding:":"Jangkaan jumlah tetamu (pax) untuk majlis:","Please enter a number":"Sila masukkan nombor","Target updated to":"Sasaran dikemas kini kepada","Change the expected number of guests":"Tukar jangkaan jumlah tetamu","Error: No connection to Google Sheet. Check your internet and try again.":"Ralat: Tiada sambungan ke Google Sheet. Semak internet dan cuba lagi.","Same name already exists":"Nama yang sama sudah ada","Add something to tell them apart, e.g. “(Kawan)” or their full name.":"Tambah sesuatu untuk membezakan, cth. “(Kawan)” atau nama penuh.","Could not save":"Gagal disimpan","Name shown on the card & in the message":"Nama yang dipaparkan pada kad & dalam mesej","Leave empty to use the category name. E.g. type “Keluarga Nahrawi”.":"Biarkan kosong untuk guna nama kategori. Cth. taip “Keluarga Nahrawi”."
 };
 const ADM_BM_RX=[
 [/^Showing (\d+) of (\d+) guests$/,"Memaparkan $1 daripada $2 tetamu"],[/^(\d+) guests ·$/,"$1 tetamu ·"],[/^(\d+) guests$/,"$1 tetamu"],[/^✓ (\d+) sent$/,"✓ $1 dihantar"],[/^· (\d+) not sent yet$/,"· $1 belum dihantar"],
@@ -1002,7 +1025,7 @@ function setAdmLang(l){try{localStorage.setItem("wed_adm_lang",l)}catch(e){}try{
 
 const adHead=active=>`<header class="ad-head">
  <div class="ad-brand"><img class="mono sm" src="initial.png" alt="Monogram S &amp; N" onerror="monoFb(this)"><div><h1>${active==="checkin"?"Guest Check-in":"Guest Management"}</h1><p>Syazwan &amp; Nazura Wedding · Sunday, 29 August 2027</p></div></div>
- <nav class="ad-tabs" aria-label="Menu"><span class="ad-lang" role="group" aria-label="Language"><button type="button" data-l="en" class="${admLang()==="en"?"on":""}" onclick="setAdmLang('en')">EN</button><button type="button" data-l="bm" class="${admLang()==="bm"?"on":""}" onclick="setAdmLang('bm')">BM</button></span>${active==="checkin"?`<button type="button" class="ad-out">Log out</button>`:`<a href="checkin.html" target="_blank" rel="noopener">Check-in ↗</a><a href="#">View card</a><button type="button" class="ad-out">Log out</button>`}</nav>
+ <nav class="ad-tabs" aria-label="Menu"><span class="ad-lang" role="group" aria-label="Language"><button type="button" data-l="en" class="${admLang()==="en"?"on":""}" onclick="setAdmLang('en')">EN</button><button type="button" data-l="bm" class="${admLang()==="bm"?"on":""}" onclick="setAdmLang('bm')">BM</button></span>${active==="checkin"?(checkinFree()?"":`<button type="button" class="ad-out">Log out</button>`):`<a href="checkin.html" target="_blank" rel="noopener">Check-in ↗</a><a href="#">View card</a><button type="button" class="ad-out">Log out</button>`}</nav>
 </header>
 <div id="oldsc"></div><p class="ad-conn ${REMOTE()?"ok":"demo"}"><span></span>${REMOTE()?"Connected to Google Sheet: all changes are shared with other users":"Demo mode: data is saved in this browser only"}</p>`;
 const ciURL=()=>(CFG.baseUrl||location.href.split(/[?#]/)[0]).replace(/[^/]*$/,"")+"checkin.html";
@@ -1469,7 +1492,7 @@ function planModal(tbl,who){const L=getLayout(),W=+L.W||40,H=+L.H||25,z=40/W,nor
 function checkin(){let q="";const T=$("#tool");
  T.innerHTML=`<div class="ad ad-cip">`+adHead("checkin")+`<div style="max-width:640px;margin:1rem auto 0"><div id="st" class="pc mb-4 flex justify-around text-center"></div>
   <div class="ci-top"><input class="inp" id="s" style="font-size:1.25rem;padding:.9rem" placeholder="Type guest name…" autocomplete="off" aria-label="Search name"><button type="button" class="btn ghost" id="ciplan">🗺 Floor plan</button></div><div id="res" class="grid gap-3 mt-4"></div></div></div>`;
- $(".ad-out").onclick=()=>{try{sessionStorage.removeItem("wed_admin")}catch(e){delete mem.adm}route()};
+ if($(".ad-out"))$(".ad-out").onclick=()=>{try{sessionStorage.removeItem("wed_admin")}catch(e){delete mem.adm}route()};
  const warn=(c,t)=>{c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");try{navigator.vibrate([80,60,80])}catch(e){}
   $$(".dupwarn").forEach(x=>x.remove());const w=document.createElement("div");w.className="dupwarn mt-2 p-3 text-center";w.style.cssText="background:#f3d3cf;color:#8a2a1f;border-radius:4px";w.innerHTML=`<b>Already checked in at ${fmtT(t)}.</b> Do not check in twice.`;c.appendChild(w)};
  function draw(){const a=guests.filter(g=>g.arrived),ex=guests.filter(g=>g.status!=="no");
