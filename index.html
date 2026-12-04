@@ -92,12 +92,12 @@ input:checked+.pill{background:var(--burgundy);color:var(--parch)}
 
 /* Scene 2: greeting + bride and groom */
 #salam{--pt:20cqw}
-#salam .bism{margin-bottom:5cqw}
+#salam .bism,#pasangan .bism{margin-bottom:5cqw}
 /* Greeting section: Cormorant Garamond (italic greetings, spaced capitals for the parents) */
-#salam .it{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(15px,4cqw,19px);line-height:1.6}
-#salam .it.s{font-size:clamp(13px,3.4cqw,16px);opacity:.85}
-#salam .kp{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;text-transform:uppercase;letter-spacing:.12em;margin-right:-.12em;font-size:clamp(13.5px,3.65cqw,17.5px);line-height:1.75}
-#salam .par{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(12px,3.15cqw,15.5px);line-height:1.5;opacity:.85}
+#salam .it,#pasangan .it{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(15px,4cqw,19px);line-height:1.6}
+#salam .it.s,#pasangan .it.s{font-size:clamp(13px,3.4cqw,16px);opacity:.85}
+#salam .kp,#pasangan .kp{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;text-transform:uppercase;letter-spacing:.12em;margin-right:-.12em;font-size:clamp(13.5px,3.65cqw,17.5px);line-height:1.75}
+#salam .par,#pasangan .par{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(12px,3.15cqw,15.5px);line-height:1.5;opacity:.85}
 /* Scene 3: date, address, countdown */
 #tarikh{--pt:34cqw}
 .cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2.4cqw,14px);width:min(84%,400px)}
@@ -579,6 +579,31 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 #svchip{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;font:600 .8rem -apple-system,system-ui,sans-serif;padding:.4rem .85rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.15);transition:opacity .4s;pointer-events:none}
 #svchip.busy{background:#fff;color:#ff9500}#svchip.ok{background:#fff;color:#248a3d}#svchip.hide{opacity:0}
 .to .script{color:#f3dca6!important;text-shadow:0 0 10px rgba(243,220,166,.35)}.to .script::before,.to .script::after{content:'';display:block;width:45%;height:1px;margin:1.6cqw auto;background:linear-gradient(90deg,transparent,#e8cf98,transparent)}
+
+/* ===== Each section sits in the cream & gold frame from the cover, with the cover's flowers behind it ===== */
+.deco{isolation:isolate;--pt:32cqw;--pb:32cqw;padding:var(--pt) 19.5cqw var(--pb);margin:4cqw 0 16cqw;min-height:150cqw;color:#3a1418}
+#salam,#rsvp,#ucapan,#penutup,#pasangan,#jumlah,#tarikh,#doa{--pt:32cqw}
+#doa .t br{display:none}
+.deco .t,.deco .it,.deco .par{max-width:100%}
+.deco::before{top:0;bottom:0;left:0;right:0;height:auto;z-index:0;-webkit-mask-image:none;mask-image:none;
+ background:url("bingkai-atas.webp") top center/80cqw auto no-repeat,url("bingkai-bawah.webp") bottom center/80cqw auto no-repeat,url("bingkai-tengah.png") center/80cqw calc(100% - 145cqw) no-repeat}
+.deco::after{left:50%;right:auto;bottom:-9cqw;width:126cqw;height:117.9cqw;transform:translateX(-50%);z-index:-1;-webkit-mask-image:none;mask-image:none;
+ background:url("bunga-sisi.webp") bottom center/100% auto no-repeat}
+.deco>*{z-index:1}
+.deco,.deco p,.deco h2,.deco h3,.deco span,.deco b,.deco label,.deco div,.deco small,.deco a:not(.btn),.deco i{color:#3a1418}
+.deco .guest{color:#5a1a26!important;text-shadow:none}
+.deco .guest::before,.deco .guest::after{background:linear-gradient(90deg,transparent,#8a5a3c,transparent)}
+.deco img,.deco img.rv,.deco img.rv.in{filter:brightness(0) invert(12%) sepia(55%) saturate(2400%) hue-rotate(325deg) brightness(.95)!important}
+.deco .mono-gold{background:linear-gradient(165deg,#7a2a38,#4a121d);filter:none}
+.deco .vline{background:#7a4a3a}
+.deco .cd div,.deco .live{border-color:rgba(90,26,38,.4);background:rgba(255,255,255,.35)}
+.deco .inp{background:rgba(255,255,255,.5);border-color:rgba(90,26,38,.4);color:#3a1418}
+.deco .inp::placeholder{color:rgba(58,20,24,.5)}
+.deco .pill,.deco .btn.ghost,.deco .btn-o{border-color:rgba(90,26,38,.5);color:#3a1418}
+.deco .live{margin-top:0}
+#jumlah{min-height:150cqw}
+.deco .cd{width:100%;gap:1.6cqw}.deco .cd b{font-size:clamp(15px,4.3cqw,24px)}.deco .cd span{font-size:clamp(9px,2.2cqw,11.5px)}
+#salam .kp{letter-spacing:.05em;margin-right:-.05em;font-size:clamp(12.5px,3.4cqw,16.5px)}
 </style>
 </head>
 <body class="lock">
@@ -623,17 +648,21 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
  <section class="scene deco" id="salam">
   <img class="bism rv" src="bismillah.png" alt="Bismillahirrahmanirrahim">
   <p class="it rv">Assalamualaikum &amp; Salam Sejahtera<br>Dengan penuh kesyukuran ke hadrat Ilahi, kami</p>
-  <p class="kp rv" style="margin-top:5cqw">Haji Abdellah bin Nahrawi<br>&amp; Hajjah Saerah binti Sarbini</p>
+  <p class="kp rv" style="margin-top:5cqw">Hj Abdellah bin Nahrawi<br>&amp; Hjh Saerah binti Sarbini</p>
   <p class="it s rv" style="margin:1.5cqw 0">serta</p>
-  <p class="kp rv" style="letter-spacing:.06em;margin-right:-.06em">Yusof bin Ahmad<br>&amp; Selamah binti Abang Abu Bakar</p>
+  <p class="kp rv" style="letter-spacing:.06em;margin-right:-.06em">Yusof bin Ahmad<br>&amp; Selamah binti Hj Abang Abu Bakar</p>
   <p class="it rv" style="margin-top:5cqw">Dengan setulus hati ingin menjemput<br>Tuan / Puan / Encik / Cik</p>
   <p class="guest rv" id="gn2" style="margin-top:1cqw"></p>
+   </section>
+
+ <!-- Bride & groom -->
+ <section class="scene deco" id="pasangan">
   <p class="it rv">ke majlis perkahwinan anakanda kami</p>
   <p class="nm-img rv" style="margin-top:4cqw"><img class="n-l" src="nama-lelaki.png" alt="Mohd Asriq Syazwan"></p>
-  <p class="par rv">Putera kepada Haji Abdellah bin Nahrawi &amp; Hajjah Saerah binti Sarbini</p>
+  <p class="par rv">Putera kepada Hj Abdellah bin Nahrawi &amp; Hjh Saerah binti Sarbini</p>
   <p class="nm-img rv" style="margin-top:4cqw"><img class="n-d" src="nama-dan.png" alt="dan"></p>
   <p class="nm-img rv" style="margin-top:2cqw"><img class="n-p" src="nama-perempuan.png" alt="Mumtaz Nazura"></p>
-  <p class="par rv">Puteri kepada Yusof bin Ahmad &amp; Selamah binti Abang Abu Bakar</p>
+  <p class="par rv">Puteri kepada Yusof bin Ahmad &amp; Selamah binti Hj Abang Abu Bakar</p>
  </section>
 
  <!-- Scene 3: date, address, countdown, map / save-the-date -->
@@ -657,6 +686,10 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
   <p class="ttl-i rv">RSVP &amp; Ucapan</p>
   <p class="sub rv" style="margin:1.5cqw 0 5cqw">Sila sahkan kehadiran anda</p>
   <div id="rbox" class="rv"></div>
+ </section>
+
+ <!-- Live guest count -->
+ <section class="scene deco" id="jumlah">
   <div id="live" class="live rv" aria-live="polite"></div>
  </section>
 
@@ -677,8 +710,8 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
  <!-- Doa (last section) -->
  <section class="scene deco" id="doa">
   <img class="bism rv" src="bismillah.png" alt="Bismillahirrahmanirrahim">
-  <p class="t rv" style="margin-top:0">Ya Allah Ya Tuhan kami,<br>Kurniakanlah kepada mereka zuriat<br>yang soleh dan solehah, serta rezeki<br>yang luas dan diberkati. Lindungilah<br>mereka daripada segala fitnah, dugaan<br>yang melemahkan, dan godaan yang<br>menyesatkan.</p>
-  <p class="t rv" style="margin-top:5cqw">Ya Allah Yang Maha Pengampun,<br>Jadikanlah rumah tangga ini sebagai<br>taman-taman syurga, tempat berlindung<br>dari keletihan dunia. Peliharalah mereka<br>dalam iman, dan himpunkanlah mereka<br>semula di syurga-Mu nanti,<br>sebagaimana Engkau himpunkan<br>mereka hari ini dalam ikatan yang halal.</p>
+  <p class="t rv" style="margin-top:0">Ya Allah Ya Tuhan kami, <br>Kurniakanlah kepada mereka zuriat <br>yang soleh dan solehah, serta rezeki <br>yang luas dan diberkati. Lindungilah <br>mereka daripada segala fitnah, dugaan <br>yang melemahkan, dan godaan yang <br>menyesatkan.</p>
+  <p class="t rv" style="margin-top:5cqw">Ya Allah Yang Maha Pengampun, <br>Jadikanlah rumah tangga ini sebagai <br>taman-taman syurga, tempat berlindung <br>dari keletihan dunia. Peliharalah mereka <br>dalam iman, dan himpunkanlah mereka <br>semula di syurga-Mu nanti, <br>sebagaimana Engkau himpunkan <br>mereka hari ini dalam ikatan yang halal.</p>
   <p class="t rv" style="margin-top:5cqw"><i>Amin Ya Rabbal 'Alamin.</i></p>
  </section>
 
@@ -868,7 +901,8 @@ intro.addEventListener("touchend",e=>{if(touchY!==null&&touchY-e.changedTouches[
 /* ===== Auto-scroll: the card glides down slowly by itself; a touch or scroll pauses it, it carries on after a few seconds ===== */
 const AutoScroll=(()=>{let on=false,want=true,raf=0,last=0,pos=-1,ramp=0,idleT=0,paused=false;
  const btn=()=>$("#asc"),se=()=>document.scrollingElement||document.documentElement;
- const speed=()=>Math.max(60,Math.min(140,innerHeight*.11)); /* px per second */
+ const isPhone=()=>{try{return matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<700}catch(e){return innerWidth<700}};
+ const speed=()=>isPhone()?Math.max(45,Math.min(80,innerHeight*.08)):Math.max(60,Math.min(140,innerHeight*.11)); /* px per second: a little slower on phones */ /* px per second */
  const blocked=()=>!!document.querySelector(".modal-bg")||/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||"");
  const paint=()=>{const b=btn();if(!b)return;b.classList.toggle("off",!want);b.setAttribute("aria-pressed",want?"true":"false")};
  function step(t){raf=requestAnimationFrame(step);if(!last){last=t;return}const dt=Math.min(.1,(t-last)/1000);last=t;
@@ -1036,7 +1070,7 @@ const ciCard=()=>`<div class="ad-card ad-cicard"><div><b>Check-in tetamu &amp; n
 const hdr=()=>adHead("checkin"),modeNote=()=>"";
 const busyFocus=()=>{const a=document.activeElement;return !!window.__dragging||!!(a&&a.classList&&(a.classList.contains("tb")||a.closest&&a.closest("#af, .ly-panel")))||!!document.querySelector(".modal-bg")};
 /* Invitation message for WhatsApp / "Salin mesej". The parents' line follows the guest's side. */
-const PARENTS={L:"*Haji Abdellah bin Nahrawi & Hajjah Saerah binti Sarbini*",P:"*Yusof Bin Ahmad & Selamah Binti Abang Abu Bakar*"};
+const PARENTS={L:"*Hj Abdellah bin Nahrawi & Hjh Saerah binti Sarbini*",P:"*Yusof Bin Ahmad & Selamah binti Hj Abang Abu Bakar*"};
 const waText=(g,o={})=>[
 "✨ *JEMPUTAN KE MAJLIS WALIMATULURUS* ✨","",
 "Assalamualaikum dan Salam Sejahtera.","",
