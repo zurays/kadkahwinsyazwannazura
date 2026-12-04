@@ -584,6 +584,11 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 /* tighter spacing between sections */
 .deco{min-height:0}
 #tarikh{--pt:28cqw}
+/* opening page: monogram stays still, the "Buka Jemputan" button moves to invite a tap */
+.seal{animation:none}
+.open-pill{animation:pillmove 2.4s ease-in-out infinite}
+.open-pill:active{animation:none}
+@keyframes pillmove{0%,100%{transform:translateY(0);box-shadow:0 6px 16px rgba(0,0,0,.35),0 0 0 0 rgba(255,240,220,.35)}50%{transform:translateY(-6px);box-shadow:0 10px 20px rgba(0,0,0,.35),0 0 0 8px rgba(255,240,220,0)}}
 </style>
 </head>
 <body class="lock">
