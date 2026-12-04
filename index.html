@@ -78,7 +78,7 @@ input:checked+.pill{background:var(--burgundy);color:var(--parch)}
 .rv.on{opacity:1;filter:none;transform:none}
 
 /* ===== Scene 1: oval cover — always fits the screen height (text scales with the picture) ===== */
-#cover{position:relative;display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100svh;overflow:hidden;padding:0 0 4rem;margin:0 0 0 calc(50% - 50vw);container-type:inline-size;width:100vw}
+#cover{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;padding:1.5rem 0 0;margin:0 0 0 calc(50% - 50vw);container-type:inline-size;width:100vw}
 #cover .art,#cover .art-txt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 2.4s ease}
 #cover .art-txt{z-index:1;opacity:0;filter:blur(8px);transition:transform 2.4s ease,opacity 1.4s ease .4s,filter 1.4s ease .4s}
 #cover.in .art,#cover.in .art-txt{transform:none}#cover.in .art-txt{opacity:1;filter:none}
@@ -581,6 +581,9 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 .to .script{color:#f3dca6!important;text-shadow:0 0 10px rgba(243,220,166,.35)}.to .script::before,.to .script::after{content:'';display:block;width:45%;height:1px;margin:1.6cqw auto;background:linear-gradient(90deg,transparent,#e8cf98,transparent)}
 .modal .nt-h{font-size:14px!important;letter-spacing:.1em;margin:0}.modal .nt-p{margin:8px 0 14px!important;font-size:13.5px!important;line-height:1.6!important}
 .ct-list{display:grid;gap:.5rem;padding:.8rem 1rem}.ct-row{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}.ct-row span{color:var(--lbl2,#666);font-variant-numeric:tabular-nums}.ct-ed-row{display:grid;gap:.4rem}.ct-n{margin:0;font-size:.78rem;font-weight:600;color:var(--lbl2,#666)}
+/* tighter spacing between sections */
+.deco{min-height:0}
+#tarikh{--pt:28cqw}
 </style>
 </head>
 <body class="lock">
@@ -828,6 +831,12 @@ function music(on){playing=on;const b=$("#mus");b.classList.toggle("on",on);b.se
   const retry=e=>{if(e.target&&e.target.closest&&e.target.closest("#mus"))return;document.removeEventListener("pointerdown",retry,true);if(!playing)music(true)};
   document.addEventListener("pointerdown",retry,true)})}else bgm.pause()}
 $("#mus").onclick=()=>music(!playing);
+/* stop the song when the guest leaves Safari / switches app / locks the phone; carry on when they come back */
+let bgmAway=false;
+const bgmHide=()=>{if(!bgm.paused){bgm.pause();bgmAway=true}};
+const bgmShow=()=>{if(bgmAway&&playing){bgmAway=false;const r=bgm.play();if(r&&r.catch)r.catch(()=>{})}else bgmAway=false};
+document.addEventListener("visibilitychange",()=>{document.hidden?bgmHide():bgmShow()});
+addEventListener("pagehide",bgmHide);addEventListener("pageshow",()=>{if(!document.hidden)bgmShow()});
 
 /* ===== Password gate: guards BOTH #admin and #checkin ===== */
 /* From 27 Aug 2027 (Malaysia time) the Check-in page opens without a password; Admin always needs it */
