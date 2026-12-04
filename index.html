@@ -686,7 +686,7 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
 <script>
 /* ===== CONFIG: edit these ===== */
 /* Paste your Google Apps Script Web App URL (ends with /exec). Leave empty for demo mode (data stays in this browser only). */
-const GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/AKfycbwREkFgYwqDVSm-UiKAVRcRurYhwPHE5V8gTdtS8OA3Pp__AAzv1AS4vJ2HOlZejvlXNw/exec";
+const GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/AKfycbyUv4DEi3qGBgQs3BiEp3nJdWQ0GzQy8bMOktAJakv8mRfboOmndupNHLRY0qAEC-TGLQ/exec";
 const CFG={date:new Date(2027,7,29,10,0,0),
  venue:"Arcum Tent, Majma Mall, Lorong P. Ramlee 5A, 93400 Kuching, Sarawak",
  mapUrl:"https://www.google.com/maps/search/?api=1&query=Arcum+Tent+Majma+Mall+Kuching", /* replace with the exact Google Maps link */
@@ -967,7 +967,7 @@ const ADM_BM_HTML=[
 [/^<b>Already checked in at (.+)\.<\/b> Do not check in twice\.$/,"<b>Sudah check in pada $1.</b> Jangan check in dua kali."],[/^<b>Arrived at (.+)<\/b>$/,"<b>Tiba pada $1</b>"],
 [/^· (\d+) pax over capacity!$/,"· melebihi kerusi!"]
 ];
-const admLang=()=>{try{return localStorage.getItem("wed_adm_lang")||"en"}catch(e){return"en"}};
+const admLang=()=>{let v="";try{v=localStorage.getItem("wed_adm_lang")||""}catch(e){}if(!v){const m=document.cookie.match(/(?:^|; )wed_adm_lang=(bm|en)/);if(m)v=m[1]}return v==="bm"?"bm":"en"};
 const admTr=t=>{if(admLang()!=="bm"||!t)return t;const k=t.trim();if(ADM_BM[k]!==undefined)return t.replace(k,ADM_BM[k]);for(const[r,v]of ADM_BM_RX){const m=k.match(r);if(m){const o=typeof v==="function"?v(m):k.replace(r,v);return t.replace(k,o.replace(/Groom's side/g,"Pihak lelaki").replace(/Bride's side/g,"Pihak perempuan"))}}return t};
 function admTranslate(root){if(admLang()!=="bm"||!document.body.classList.contains("adm-on")||!root)return;
  const els=root.nodeType===1?[root,...root.querySelectorAll("*")]:[];
@@ -979,7 +979,7 @@ function admTranslate(root){if(admLang()!=="bm"||!document.body.classList.contai
 new MutationObserver(ms=>{if(admLang()!=="bm"||!document.body.classList.contains("adm-on"))return;for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(x=>{if(x.nodeType===1)admTranslate(x);else if(x.nodeType===3&&x.parentElement)admTranslate(x.parentElement)});else if(m.type==="characterData"&&m.target.parentElement){const v=m.target.nodeValue,t=admTr(v);if(t!==v)m.target.nodeValue=t}}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".tgt-ed")){e.preventDefault();e.stopPropagation();editTarget()}},true);
 {const oc=window.confirm.bind(window),op=window.prompt.bind(window);window.confirm=m=>oc(document.body.classList.contains("adm-on")?admTr(String(m)):m);window.prompt=(m,d)=>op(document.body.classList.contains("adm-on")?admTr(String(m)):m,d)}
-function setAdmLang(l){try{localStorage.setItem("wed_adm_lang",l)}catch(e){}route()}
+function setAdmLang(l){try{localStorage.setItem("wed_adm_lang",l)}catch(e){}try{document.cookie="wed_adm_lang="+l+"; max-age=31536000; path=/; SameSite=Lax"}catch(e){}route()}
 
 const adHead=active=>`<header class="ad-head">
  <div class="ad-brand"><img class="mono sm" src="initial.png" alt="Monogram S &amp; N" onerror="monoFb(this)"><div><h1>${active==="checkin"?"Guest Check-in":"Guest Management"}</h1><p>Syazwan &amp; Nazura Wedding · Sunday, 29 August 2027</p></div></div>
