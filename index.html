@@ -115,11 +115,11 @@ input:checked+.pill{background:var(--burgundy);color:var(--parch)}
 .act svg{width:1.2em;height:1.2em;color:var(--gold)}
 /* Doa */
 #doa{--pt:22cqw}
-#doa .bism{width:clamp(95px,24cqw,150px);margin-bottom:4.5cqw}
-#doa .t{font-size:clamp(12.5px,3.35cqw,16px);line-height:1.65}
+#penutup .bism{width:clamp(95px,24cqw,150px);margin-bottom:4.5cqw}
+#penutup .doa-t{font-size:clamp(12.5px,3.35cqw,16px);line-height:1.65}
 /* Doa section: Cormorant Garamond (spaced capitals for the names, classic serif for the prayer) */
 #doa .ttl-i{font-family:'Cormorant Garamond',Georgia,serif;font-style:normal;font-weight:500;letter-spacing:.24em;margin-right:-.24em;font-size:clamp(19px,5.6cqw,30px)}
-#doa .t{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(15px,4cqw,19px);line-height:1.7;letter-spacing:.04em}
+#penutup .doa-t{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(15px,4cqw,19px);line-height:1.7;letter-spacing:.04em}
 
 /* RSVP, wishes, closing — same frame, form controls in gold and white */
 #rsvp,#ucapan,#penutup{--pt:30cqw}
@@ -693,16 +693,11 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
  <!-- Closing -->
  <section class="scene deco" id="penutup">
   <div class="mono-wrap rv" id="monoBig"><span class="mono-gold" role="img" aria-label="Monogram S &amp; N"></span></div>
-  <p class="ttl-i rv" style="margin-top:6cqw">Syazwan &amp; Nazura</p>
-  <p class="t rv" style="margin-top:5cqw">Kehadiran serta doa restu daripada Tuan/Puan amat kami hargai. Semoga dengan kehadiran Tuan/Puan akan menyerikan lagi majlis kami dan diberkati oleh Allah SWT hendaknya. InshaaAllah. Terima Kasih</p>
- </section>
-
- <!-- Doa (last section) -->
- <section class="scene deco" id="doa">
-  <img class="bism rv" src="bismillah.png" alt="Bismillahirrahmanirrahim">
-  <p class="t rv" style="margin-top:0">Ya Allah Ya Tuhan kami,<br>Kurniakanlah kepada mereka zuriat<br>yang soleh dan solehah, serta rezeki<br>yang luas dan diberkati. Lindungilah<br>mereka daripada segala fitnah, dugaan<br>yang melemahkan, dan godaan yang<br>menyesatkan.</p>
-  <p class="t rv" style="margin-top:5cqw">Ya Allah Yang Maha Pengampun,<br>Jadikanlah rumah tangga ini sebagai<br>taman-taman syurga, tempat berlindung<br>dari keletihan dunia. Peliharalah mereka<br>dalam iman, dan himpunkanlah mereka<br>semula di syurga-Mu nanti,<br>sebagaimana Engkau himpunkan<br>mereka hari ini dalam ikatan yang halal.</p>
-  <p class="t rv" style="margin-top:5cqw"><i>Amin Ya Rabbal 'Alamin.</i></p>
+  <p class="t rv" style="margin-top:7cqw">Semoga kehadiran dan doa restu hadirin akan menyerikan lagi majlis kami serta diberkati Allah, InshaaAllah Aamiin. Terima kasih.</p>
+  <img class="bism rv" style="margin-top:12cqw" src="bismillah.png" alt="Bismillahirrahmanirrahim">
+  <p class="t doa-t rv" style="margin-top:0">Ya Allah Ya Tuhan kami,<br>Kurniakanlah kepada mereka zuriat<br>yang soleh dan solehah, serta rezeki<br>yang luas dan diberkati. Lindungilah<br>mereka daripada segala fitnah, dugaan<br>yang melemahkan, dan godaan yang<br>menyesatkan.</p>
+  <p class="t doa-t rv" style="margin-top:5cqw">Ya Allah Yang Maha Pengampun,<br>Jadikanlah rumah tangga ini sebagai<br>taman-taman syurga, tempat berlindung<br>dari keletihan dunia. Peliharalah mereka<br>dalam iman, dan himpunkanlah mereka<br>semula di syurga-Mu nanti,<br>sebagaimana Engkau himpunkan<br>mereka hari ini dalam ikatan yang halal.</p>
+  <p class="t doa-t rv" style="margin-top:5cqw"><i>Amin Ya Rabbal 'Alamin.</i></p>
  </section>
 
  <p class="foot"><a href="#admin">Admin</a></p>
@@ -916,7 +911,7 @@ const AutoScroll=(()=>{let on=false,want=true,raf=0,last=0,pos=-1,ramp=0,idleT=0
 /* ===== Scroll animation: each scene's lines blur in one after another, like the video ===== */
 let revealIO=null;
 /* Lines that appear together (indexes of the .rv items in each section). The first group also brings in the top frame. */
-const RV_GROUPS={salam:[[0],[1],[2],[3],[4],[5],[6],[7],[8,9],[10],[11,12]],tarikh:[[0,1],[2,3,4],[5,6,7,8]],rsvp:[[0,1],[2,3]],ucapan:[[0,1],[2]],penutup:[[0,1],[2]],doa:[[0],[1],[2],[3]]};
+const RV_GROUPS={salam:[[0],[1],[2],[3],[4],[5],[6],[7],[8,9],[10],[11,12]],tarikh:[[0,1],[2,3,4],[5,6,7,8]],rsvp:[[0,1],[2,3]],ucapan:[[0,1],[2]],penutup:[[0],[1],[2],[3],[4],[5]]};
 function rvGroup(el){const sc=el.closest(".scene");if(!sc)return{els:[el],sc:null,first:false,last:false};
  const all=[...sc.querySelectorAll(".rv")],i=all.indexOf(el),G=(RV_GROUPS[sc.id]||[]).map(g=>g.filter(k=>k<all.length));
  let gi=G.findIndex(g=>g.includes(i));const idx=gi<0?[i]:G[gi];const firstIdx=G.length?Math.min(...G[0]):0;
@@ -931,11 +926,11 @@ function setupReveal(){const scenes=$$(".scene");
    if(t.classList.contains("rv")){if(!t.classList.contains("on"))rvShow(t,k++*160)}else{t.classList.add("in");revealIO.unobserve(t)}})},{threshold:0,rootMargin:"0px 0px -25% 0px"});
  if(!window.__rvEnd){window.__rvEnd=1;addEventListener("scroll",()=>{const se=document.scrollingElement||document.documentElement;if(innerHeight+se.scrollTop>=se.scrollHeight-60)$$(".rv:not(.on)").forEach(r=>{const b=r.getBoundingClientRect();if(b.top<innerHeight)rvShow(r,0)})},{passive:true})}
  scenes.forEach(c=>{if(!c.classList.contains("deco")&&!c.dataset.obs){c.dataset.obs="1";revealIO.observe(c)}});
- /* top frame + first line come in as soon as the frame itself rises onto the screen, so the frame is never seen empty or late */
- if(!window.__frIO){window.__frIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const sc=e.target;const f=sc.querySelector(".rv");if(f&&!f.classList.contains("on"))rvShow(f,0);else sc.classList.add("in");window.__frIO.unobserve(sc)}),{threshold:0,rootMargin:"0px 0px -8% 0px"});
+ /* the top frame comes in together with the first line of its section, at the same point on screen as every other line */
+ if(!window.__btIO){
   /* bottom flowers start fading in just before they scroll onto the screen, so they never pop in */
   window.__btIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const sc=e.target.parentElement;sc.classList.add("inb");window.__btIO.unobserve(e.target)}),{threshold:0,rootMargin:"0px 0px 12% 0px"})}
- $$(".scene.deco").forEach(sc=>{if(sc.dataset.fobs)return;sc.dataset.fobs="1";window.__frIO.observe(sc);
+ $$(".scene.deco").forEach(sc=>{if(sc.dataset.fobs)return;sc.dataset.fobs="1";
   const m=document.createElement("i");m.className="bt-mark";m.setAttribute("aria-hidden","true");sc.appendChild(m);window.__btIO.observe(m)});
  $$(".rv").forEach(r=>{if(!r.dataset.obs){r.dataset.obs="1";revealIO.observe(r)}})}
 
