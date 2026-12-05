@@ -593,6 +593,10 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 .deco>.bt-mark{position:absolute;left:0;bottom:44cqw;width:1px;height:1px;pointer-events:none}
 .deco::after{transition:opacity 1.8s ease}
 #salam [hidden]{display:none!important}
+/* bottom bar as a box docked to the bottom, in the card's own maroon & gold */
+#nav{left:50%;right:auto;transform:translateX(-50%);bottom:0;width:100%;border-radius:0;border:0;border-top:1px solid var(--gold);padding:.6rem .3rem calc(.6rem + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(74,8,14,.55),rgba(46,0,4,.7));-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 -10px 26px rgba(0,0,0,.3);justify-content:space-around}
+#nav button{flex:1;gap:.3rem;font-size:.74rem;letter-spacing:.04em;padding:.15rem 0}
+#nav button svg{width:24px;height:24px}
 </style>
 </head>
 <body class="lock">
@@ -1584,16 +1588,19 @@ function calModal(){
  $("#apl",m).onclick=async e=>{try{const r=await fetch("majlis.ics",{method:"HEAD"});if(r.ok)return}catch(x){}
   e.preventDefault();try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ICS],{type:"text/calendar"}));a.download="walimatulurus-syazwan-nazura.ics";document.body.appendChild(a);a.click();a.remove()}catch(x){}}}
 
-/* ===== Bottom navigation: exactly 3 buttons (Hubungi, Lokasi, Nota) ===== */
-(()=>{const I={tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',note:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>'};
+/* ===== Bottom bar: RSVP and Lokasi scroll back to that part of the card; Hubungi and Nota open a popup ===== */
+(()=>{const I={rsvp:'<path d="M3 9l9-6 9 6v11H3z"/><path d="M3 9l9 6 9-6"/>',tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',note:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>'};
  const closer=m=>$("#cl",m).onclick=()=>m.remove();
+ const goTo=(el,block)=>{if(!el)return;el.scrollIntoView({behavior:"smooth",block:block||"start"})};
  const items=[
+  ["rsvp","RSVP",()=>goTo($("#rsvp"))],
+  ["pin","Lokasi",()=>{const t=[...$$("#tarikh .t-b")].find(x=>/ALAMAT/i.test(x.textContent));goTo(t||$("#tarikh"),"center")}],
   ["tel","Hubungi",()=>{const rows=contactList().map(c=>`<div><b>${esc(c[0])}</b><div>${esc(ctFmt(c[1]))}</div><div class="flex gap-2 mt-1"><a class="btn sm" href="tel:+${c[1]}">Panggil</a><a class="btn ghost sm" href="https://wa.me/${c[1]}" target="_blank" rel="noopener">WhatsApp</a></div></div>`).join("");
    const m=modal(`<h2>Hubungi kami</h2><div class="grid gap-3" style="margin-top:.8rem">${rows}<button class="btn ghost" id="cl">Tutup</button></div>`);closer(m)}],
-  ["pin","Lokasi",()=>{const m=modal(`<h2>Lokasi</h2><p style="margin:.6rem 0 .8rem;line-height:1.5">Arcum Tent, Majma Mall<br>Lorong P. Ramlee 5A,<br>93400 Kuching, Sarawak</p><div class="grid gap-2"><a class="btn" href="${CFG.mapUrl}" target="_blank" rel="noopener">Buka Google Maps</a><button class="btn ghost" id="cl">Tutup</button></div>`);closer(m)}],
   ["note","Nota",()=>{const m=modal(`<h2 class="nt-h">${esc(CFG.note.title)}</h2><p class="nt-p">${esc(CFG.note.text)}</p><button class="btn ghost nt-b" id="cl">Tutup</button>`);closer(m)}]];
  $("#nav").innerHTML=items.map(([k,l],i)=>`<button data-i="${i}" aria-label="${l}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg><span>${l}</span></button>`).join("");
- $$("#nav button").forEach(b=>b.onclick=items[b.dataset.i][2])})();
+ $$("#nav button").forEach(b=>b.onclick=items[b.dataset.i][2]);
+ const fit=()=>{const c=$("#salam");const n=$("#nav");if(c&&n&&c.offsetWidth)n.style.maxWidth=c.offsetWidth+"px"};fit();addEventListener("resize",fit);setTimeout(fit,800)})();
 
 /* Monogram: use initial.png's own proportions. If the PNG has a solid (non-transparent) background,
    the gold version would show as a block, so show the original picture instead. */
