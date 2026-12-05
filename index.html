@@ -74,8 +74,13 @@ input:checked+.pill{background:var(--burgundy);color:var(--parch)}
 .note{font-size:clamp(12px,3.2cqw,14.5px)!important;font-weight:500;opacity:.85}
 
 /* Blur-in text animation like the video */
-.rv{opacity:0;filter:blur(8px);transform:translateY(14px);transition:opacity 1.5s ease,filter 1.5s ease,transform 1.5s ease;transition-delay:var(--d,0ms)}
-.rv.on{opacity:1;filter:none;transform:none}
+/* Text "writes in" like the reference video: a soft left-to-right wipe with a light blur-to-sharp fade */
+.rv{opacity:0;filter:blur(5px);transform:translateY(6px);
+ -webkit-mask-image:linear-gradient(90deg,#000 34%,rgba(0,0,0,.35) 46%,transparent 64%);mask-image:linear-gradient(90deg,#000 34%,rgba(0,0,0,.35) 46%,transparent 64%);
+ -webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:100% 0;mask-position:100% 0;
+ transition:opacity 1.1s ease-out,filter 1.6s ease-out,transform 1.6s cubic-bezier(.2,.7,.2,1),-webkit-mask-position 1.9s cubic-bezier(.33,.6,.3,1),mask-position 1.9s cubic-bezier(.33,.6,.3,1);transition-delay:var(--d,0ms)}
+.rv.on{opacity:1;filter:none;transform:none;-webkit-mask-position:0 0;mask-position:0 0}
+@media (prefers-reduced-motion:reduce){.rv{-webkit-mask-image:none;mask-image:none}}
 
 /* ===== Scene 1: oval cover — always fits the screen height (text scales with the picture) ===== */
 #cover{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;padding:1.5rem 0 0;margin:0 0 0 calc(50% - 50vw);container-type:inline-size;width:100vw}
@@ -911,7 +916,7 @@ const AutoScroll=(()=>{let on=false,want=true,raf=0,last=0,pos=-1,ramp=0,idleT=0
 /* ===== Scroll animation: each scene's lines blur in one after another, like the video ===== */
 let revealIO=null;
 /* Lines that appear together (indexes of the .rv items in each section). The first group also brings in the top frame. */
-const RV_GROUPS={salam:[[0],[1],[2],[3],[4],[5],[6],[7],[8,9],[10],[11,12]],tarikh:[[0,1],[2,3,4],[5,6],[7,8]],rsvp:[[0,1],[2,3]],ucapan:[[0,1],[2]],penutup:[[0,1],[2]],doa:[[0],[1],[2],[3]]};
+const RV_GROUPS={salam:[[0],[1],[2],[3],[4],[5],[6],[7],[8,9],[10],[11,12]],tarikh:[[0,1],[2,3,4],[5,6,7,8]],rsvp:[[0,1],[2,3]],ucapan:[[0,1],[2]],penutup:[[0,1],[2]],doa:[[0],[1],[2],[3]]};
 function rvGroup(el){const sc=el.closest(".scene");if(!sc)return{els:[el],sc:null,first:false,last:false};
  const all=[...sc.querySelectorAll(".rv")],i=all.indexOf(el),G=(RV_GROUPS[sc.id]||[]).map(g=>g.filter(k=>k<all.length));
  let gi=G.findIndex(g=>g.includes(i));const idx=gi<0?[i]:G[gi];const firstIdx=G.length?Math.min(...G[0]):0;
