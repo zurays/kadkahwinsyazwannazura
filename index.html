@@ -716,7 +716,7 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
 <script>
 /* ===== CONFIG: edit these ===== */
 /* Paste your Google Apps Script Web App URL (ends with /exec). Leave empty for demo mode (data stays in this browser only). */
-const GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/AKfycbwok251uADcwZlkqv9XZ-1H36eYZNa5BPGceJGrx-lhXA6fb_zZQZonXLyHvqyu9SBZ7Q/exec";
+const GOOGLE_SCRIPT_URL="https://script.google.com/macros/s/AKfycbzJ9Y0tIau5Vg2qyk1jHhplmYqCD5LMnm88WxNtLjmh_JWJNBubiN0HGoc3PHMJ4y-RLg/exec";
 const CFG={date:new Date(2027,7,29,10,0,0),
  venue:"Arcum Tent, Majma Mall, Lorong P. Ramlee 5A, 93400 Kuching, Sarawak",
  mapUrl:"https://www.google.com/maps/search/?api=1&query=Arcum+Tent+Majma+Mall+Kuching", /* replace with the exact Google Maps link */
@@ -787,7 +787,7 @@ async function remotePost(action,data,tries=2){let r,txt;
  try{return JSON.parse(txt)}catch(e){if(tries>1&&action!=="add"){await new Promise(z=>setTimeout(z,1500));return remotePost(action,data,tries-1)}
   throw new Error("Google Script gave an unexpected reply"+(r&&r.status?" ("+r.status+")":"")+". In Apps Script, check Deploy > Manage deployments: Execute as Me, Who has access Anyone.")}}
 async function remoteGet(q){const r=await fetch(GOOGLE_SCRIPT_URL+"?"+q);return r.json()}
-const guestsFromSheet=a=>normalize((a||[]).map(r=>({id:String(r.name).trim().toLowerCase(),name:r.name,pax:r.pax,status:fromRsvp(r.rsvp),table:r.table,side:sideOf(r.side),max:r.max,cat:r.cat,arrived:r.checkin?Date.parse(r.checkin):null,submittedAt:r.submitted?Date.parse(r.submitted):0,sent:r.sent?Date.parse(r.sent)||1:0,under:r.under||""})));
+const guestsFromSheet=a=>normalize((a||[]).map(r=>({id:String(r.name).trim().toLowerCase(),name:String(r.name??"").trim(),pax:r.pax,status:fromRsvp(r.rsvp),table:r.table,side:sideOf(r.side),max:r.max,cat:r.cat,arrived:r.checkin?Date.parse(r.checkin):null,submittedAt:r.submitted?Date.parse(r.submitted):0,sent:r.sent?Date.parse(r.sent)||1:0,under:r.under||""})));
 const wishesFromSheet=a=>(a||[]).map(w=>({name:w.name,text:w.text,at:w.time?Date.parse(w.time):0,time:w.time||"",hidden:!!w.hidden}));
 async function loadAdmin(){if(!REMOTE()){loadLocal();return}const j=await remoteGet("action=list&key="+encodeURIComponent(CFG.adminPassword));if(!j.ok)throw new Error(j.error||"Tidak dibenarkan");window.__sv=+j.version||0;if(j.layout!==undefined&&Date.now()-(window.__lyDirty||0)>8000&&!window.__dragging&&!window.__lyEdit){window.__layoutRaw=j.layout;layout=null}if(!SAVEQ.busy&&!SAVEQ.list.length&&Date.now()-SAVEQ.changed>3000)guests=guestsFromSheet(j.guests);wishes=wishesFromSheet(j.wishes)}
 async function loadPublic(){if(!REMOTE()){loadLocal();return}const j=await remoteGet("action=wishes");if(j.ok){if(!SAVEQ.busy&&!SAVEQ.list.length&&Date.now()-SAVEQ.changed>3000)wishes=wishesFromSheet(j.wishes);if(Array.isArray(j.contacts)&&j.contacts.length)window.__contacts=j.contacts;if(typeof j.rsvpBy==="string")window.__rsvpBy=j.rsvpBy;if(j.event&&typeof j.event==="object"){window.__event=j.event;try{localStorage.setItem("wed_event",JSON.stringify(j.event))}catch(e){}}try{applyEvent()}catch(e){}try{rsvpApply()}catch(e){}}}
@@ -813,7 +813,7 @@ function startPoll(fn,ms){clearInterval(pollT);if(REMOTE())pollT=setInterval(fn,
 const newId=n=>REMOTE()?String(n).trim().toLowerCase():uid();
 /* Apply an action to the local copy (and persist it in demo mode) */
 function applyLocal(a,d,r){const find=n=>guests.find(g=>same(g.name,n));
- if(a==="rsvp"){let g=find(d.name);if(!g){g={id:newId(d.name),name:String(d.name).trim(),pax:1,max:CFG.publicMaxPax,status:"pending",table:"",side:"",cat:"",arrived:null,submittedAt:0};guests.push(g)}g.status=d.status;if(d.side)g.side=d.side;if(d.status==="yes")g.pax=Math.min(g.max||99,Math.max(1,+d.pax||1));g.submittedAt=Date.now()}
+ if(a==="rsvp"){let g=find(d.name);if(g&&g.status!=="pending")return{ok:false,error:"already"};if(!g){g={id:newId(d.name),name:String(d.name).trim(),pax:1,max:CFG.publicMaxPax,status:"pending",table:"",side:"",cat:"",arrived:null,submittedAt:0};guests.push(g)}g.status=d.status;if(d.side)g.side=d.side;if(d.status==="yes")g.pax=Math.min(g.max||99,Math.max(1,+d.pax||1));g.submittedAt=Date.now()}
  else if(a==="wish")wishes.unshift({name:d.name,text:d.text,at:Date.now()});
  else if(a==="wishhide"||a==="wishdel"){const i=wishes.findIndex(w=>w.name===d.name&&(w.time?w.time===d.time:w.at===d.at));if(i<0)return{ok:false,error:"Wish not found"};if(a==="wishdel")wishes.splice(i,1);else wishes[i].hidden=!!d.hidden}
  else if(a==="add")guests.push({id:newId(d.name),name:String(d.name).trim(),pax:Math.max(1,+d.pax||1),max:Math.max(1,+d.pax||1),status:"pending",table:d.table||"",side:d.side||"",cat:d.cat||"",arrived:null,submittedAt:0,sent:0,under:d.under||""});
@@ -967,7 +967,7 @@ function invite(){
  else{$("#intro").style.display="flex";$("#intro").classList.remove("gone","open");busy=false;$("#main").classList.remove("show");document.body.classList.add("lock")}
  const tick=()=>{let d=Math.max(0,CFG.date-Date.now());$("#cd").innerHTML=[["Hari",864e5],["Jam",36e5],["Minit",6e4],["Saat",1e3]].map(([x,m])=>{const v=Math.floor(d/m);d-=v*m;return `<div><b>${String(v).padStart(2,"0")}</b><span>${x}</span></div>`}).join("")};tick();cdT=setInterval(tick,1000);
  refresh=()=>{wall();drawStats()};wall();drawStats();rsvpApply();try{applyEvent()}catch(e){}form(n,null);
- getMine(n).then(g=>{if(!g)return;if(g.status!=="pending")thanks(g);else form(n,g)});
+ getMine(n).then(g=>{if(!g)return;if(g.status!=="pending")thanks(g,false,true);else form(n,g)});
  loadPublic().then(wall).catch(()=>{});startPoll(()=>{loadPublic().then(wall).catch(()=>{});drawStats()},30000)}
 function wall(){const w=$("#wishes");if(!w)return;const W=wishes.filter(x=>!x.hidden).sort((a,b)=>b.at-a.at);
  if(!W.length){w.innerHTML=`<p style="margin:0">Jadilah yang pertama menitipkan ucapan.</p>`;return}
@@ -985,7 +985,7 @@ function groupPick(U){const kat=U.get("kat"),pihak=U.get("pihak")||"";
   sel.onchange=async()=>{const nm=sel.value;if(!nm)return;const x=list.find(g=>g.name===nm);
    $("#gn2").textContent=nm;$("#gname").textContent=nm;try{sessionStorage.setItem("wed_grp_"+kat,nm)}catch(e){}
    const mine=await getMine(nm);const gg=mine||{name:nm,status:"pending",pax:1,max:x.max,side:x.side};if(!gg.max)gg.max=x.max;if(!gg.side)gg.side=x.side;hostSide(gg.side);
-   if(gg.status!=="pending")thanks(gg,true);else form(nm,gg,true)};
+   if(gg.status!=="pending")thanks(gg,true,true);else form(nm,gg,true)};
   let prev="";try{prev=sessionStorage.getItem("wed_grp_"+kat)||""}catch(e){}
   if(prev&&list.some(g=>g.name===prev)){sel.value=prev;sel.onchange()}})}
 /* Only the guest's own side's parents invite them: bride's guests see Yusof & Selamah, groom's guests see Hj Abdellah & Hjh Saerah */
@@ -1021,11 +1021,14 @@ function form(n,g,grp){
   if(!name){$("#er").textContent="Sila isi nama anda.";return}
   if(!side){$("#er").textContent="Sila pilih tetamu dari pihak pengantin lelaki atau perempuan.";return}
   const b=$("#sb");b.disabled=true;b.textContent="Menghantar…";
-  try{await act("rsvp",{name,pax,status:st,side});const wish=$("#wt").value.trim();if(wish){await act("wish",{name,text:wish});wall()}thanks({name,status:st,pax:pax||1,side,max:lim},grp);drawStats();toast("✓ RSVP anda berjaya dihantar. Terima kasih!")}
-  catch(err){b.disabled=false;b.textContent="Hantar";$("#er").textContent="Gagal menghantar. Semak sambungan internet dan cuba lagi."}}}
-function thanks(g,grp){try{if(g&&g.side)hostSide(g.side)}catch(e){}const y=g.status==="yes";
- $("#rbox").innerHTML=`<div class="flex flex-col gap-3" style="align-items:center"><p class="lead" style="margin:0">${y?"Terima kasih, kami nantikan kehadiran anda":"Terima kasih atas doa anda"}</p><span class="bdg b-yes" style="align-self:center">✓ RSVP berjaya dihantar</span><p style="margin:0">${esc(g.name)} · ${SL[g.status]}${y?" · "+g.pax+" pax":""}${g.side?" · Pihak "+(g.side==="L"?"Lelaki":"Perempuan"):""}</p>${rsvpClosed()?"":`<button class="btn ghost" id="chg">Ubah jawapan</button>`}</div>`;
- const c=$("#chg");if(c)c.onclick=()=>form(g.name,g,grp)}
+  try{const rr=await act("rsvp",{name,pax,status:st,side});if(rr&&rr.ok===false&&rr.error==="already"){b.disabled=false;b.textContent="Hantar";getMine(name).then(g=>thanks(g||{name,status:st,pax,side},grp,true)).catch(()=>thanks({name,status:st,pax,side},grp,true));return}const wish=$("#wt").value.trim();if(wish){await act("wish",{name,text:wish});wall()}thanks({name,status:st,pax:pax||1,side,max:lim},grp);drawStats();toast("✓ RSVP anda berjaya dihantar. Terima kasih!")}
+  catch(err){b.disabled=false;b.textContent="Hantar";
+   if(/already|telah mengesahkan/i.test(err.message||"")){getMine(name).then(g=>thanks(g||{name,status:st,pax,side},grp,true)).catch(()=>thanks({name,status:st,pax,side},grp,true));return}
+   $("#er").textContent=/tamat/i.test(err.message||"")?err.message:"Gagal menghantar. Semak sambungan internet dan cuba lagi."}}}
+/* After a guest has replied they cannot RSVP again from the card; to change pax or their answer they contact the family */
+function thanks(g,grp,already){try{if(g&&g.side)hostSide(g.side)}catch(e){}const y=g.status==="yes";
+ $("#rbox").innerHTML=`<div class="flex flex-col gap-3" style="align-items:center"><p class="lead" style="margin:0">${already?"Anda telah pun mengesahkan kehadiran":y?"Terima kasih, kami nantikan kehadiran anda":"Terima kasih atas doa anda"}</p><span class="bdg b-yes" style="align-self:center">✓ ${already?"RSVP telah diterima":"RSVP berjaya dihantar"}</span><p style="margin:0">${esc(g.name)} · ${SL[g.status]}${y?" · "+g.pax+" pax":""}${g.side?" · Pihak "+(g.side==="L"?"Lelaki":"Perempuan"):""}</p><p style="margin:.4rem 0 0;font-size:.92em;opacity:.85">Untuk menukar bilangan tetamu atau keputusan kehadiran, sila hubungi kami.</p><button type="button" class="btn ghost" id="rcl2">Hubungi</button></div>`;
+ const c=$("#rcl2");if(c)c.onclick=()=>{const b=$('#nav button[aria-label="Hubungi"]');if(b)b.click()}}
 
 /* ===== Admin ===== */
 /* Shared header for Admin and Check-in: title, connection status and page tabs */
@@ -1627,9 +1630,12 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
     <div class="fm-add"><input class="inp" id="fmn" list="fmdl" placeholder="Type a new name, or pick someone already on the list" autocomplete="off" aria-label="Family member name"><datalist id="fmdl"></datalist><input class="inp" id="fmp" type="number" min="1" max="20" aria-label="Pax limit"><button type="button" class="btn sm" id="fma">+ Add</button></div>
     <small class="fm-hint">New names: pax follows the last one you entered, with the same side and category as ${esc(g.name)}. Names already on the list keep their own pax (shown when you pick them); change the number before tapping + Add if needed. Every value can still be changed later with Edit.</small></div>
    <div class="f-act"><button class="btn">Save</button><button type="button" class="btn ghost" id="cx">Close</button></div></form>`);
+  /* fill the saved values first, so nothing later in this dialog can leave them blank */
+  $("[name=s]",m).value=g.status||"pending";$("[name=sd]",m).value=g.side||"";
+  const touched=new Set();["sd","c","u","s","p","cnew"].forEach(k=>{const el=$(`[name=${k}]`,m);if(el){el.addEventListener("change",()=>touched.add(k));el.addEventListener("input",()=>touched.add(k))}});m.__touched=touched;
   {const kids=()=>guests.filter(x=>same(x.under,g.name));
    const paint=()=>{const K=kids();$("#fml",m).innerHTML=K.length?K.map(x=>`<div class="fm-row" data-n="${esc(x.name)}"><span>↳ ${esc(x.name)}</span><span class="fm-r"><b>${x.max} pax</b><button type="button" class="ad-link fm-un" title="Remove from this family (the guest stays on the list)">Remove</button></span></div>`).join(""):`<p class="fm-empty">No family members added yet.</p>`;
-    $("#fmdl",m).innerHTML=guests.filter(x=>x!==g&&!(x.under&&guests.some(y=>same(y.name,x.under)))).sort((a,b)=>(a.side!==(g.side||a.side))-(b.side!==(g.side||b.side))||a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}">`).join("");
+    $("#fmdl",m).innerHTML=guests.filter(x=>x!==g&&!(x.under&&guests.some(y=>same(y.name,x.under)))).sort((a,b)=>(a.side!==(g.side||a.side))-(b.side!==(g.side||b.side))||String(a.name).localeCompare(String(b.name))).map(x=>`<option value="${esc(x.name)}">`).join("");
     $$(".fm-un",m).forEach(b=>b.onclick=async()=>{const x=guests.find(y=>same(y.name,b.closest(".fm-row").dataset.n));if(!x)return;try{await act("update",{oldName:x.name,name:x.name,pax:x.max,status:x.status,side:x.side||"",cat:x.cat||"",under:""});paint();draw();toast(x.name+" removed from this family")}catch(err){toast("Error: "+err.message)}})};
    $("#fmp",m).value=(kids().slice(-1)[0]||g).max||1;paint();
    const addKid=async()=>{const n=$("#fmn",m).value.trim(),px=Math.max(1,Math.min(20,+$("#fmp",m).value||1));if(!n){$("#fmn",m).focus();return}
@@ -1648,7 +1654,9 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
    $("#fma",m).onclick=addKid;$("#fmn",m).onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addKid()}};$("#fmp",m).onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addKid()}}}
   $("[name=s]",m).value=g.status;$("[name=sd]",m).value=g.side||"";{const upd=()=>{const c=$(".ad-linkbox code",m);if(c)c.textContent=linkFor({name:$("[name=n]",m).value||g.name,side:$("[name=sd]",m).value,max:+$("[name=p]",m).value||g.max})};["n","sd","p"].forEach(k=>$(`[name=${k}]`,m).addEventListener("input",upd));$("[name=sd]",m).addEventListener("change",upd)}$("[name=sd]",m).onchange=e=>{const cs=$(".cat-s",m),v=cs.value==="__new"?"":cs.value;cs.innerHTML=catOpts(e.target.value,v);cs.value=v};$("#cx",m).onclick=()=>m.remove();
   $("#ef",m).onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),n=f.get("n").trim()||g.name;if(guests.some(x=>x!==g&&same(x.name,n))){toast("This name is already on the list");return}
-   try{const nc=catVal(f),ns=f.get("sd")||"";if(nc&&ns&&!catList(ns).includes(nc))setCatList(ns,[...catList(ns),nc]);await act("update",{oldName:g.name,name:n,pax:Math.max(1,+f.get("p")||1),status:f.get("s"),side:ns,cat:nc,under:f.get("u")||""});m.remove();draw();toast(n+" updated")}catch(err){toast("Error: "+err.message)}}}
+   try{/* keep every saved detail unless it was changed in this dialog */const T=m.__touched||new Set(),keep=(k,v,old)=>T.has(k)?v:(v||old||"");
+    const nc=T.has("c")||T.has("cnew")?catVal(f):(catVal(f)||g.cat||""),ns=keep("sd",f.get("sd")||"",g.side),nu=keep("u",f.get("u")||"",g.under),np=Math.max(1,+f.get("p")||g.max||1),nst=f.get("s")||g.status||"pending";
+    if(nc&&ns&&!catList(ns).includes(nc))setCatList(ns,[...catList(ns),nc]);await act("update",{oldName:g.name,name:n,pax:np,status:nst,side:ns,cat:nc,under:nu});m.remove();draw();toast(n+" updated")}catch(err){toast("Error: "+err.message)}}}
  if($("#af [name=u]"))$("#af [name=u]").onchange=e=>{const pg=guests.find(x=>same(x.name,e.target.value)),cs=$("#af .cat-s");if(pg&&pg.cat&&cs&&!cs.value){cs.innerHTML=catOpts(SD,pg.cat);cs.value=pg.cat;const ed=$("#af .cat-ed");if(ed)ed.hidden=false}};
  if($("#af"))$("#af").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),n=f.get("n").trim();
   if(!n){toast("Please enter the guest name");e.target.n.focus();return}
