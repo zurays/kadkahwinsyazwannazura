@@ -661,11 +661,11 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
   <p class="it rv" style="margin-top:5cqw">Dengan setulus hati ingin menjemput<br>Tuan / Puan / Encik / Cik</p>
   <p class="guest rv" id="gn2" style="margin-top:1cqw"></p>
   <p class="it rv">ke majlis perkahwinan anakanda kami</p>
-  <p class="nm-img rv" style="margin-top:4cqw"><img class="n-l" src="nama-lelaki.png" alt="Mohd Asriq Syazwan"></p>
-  <p class="par rv">Putera kepada Hj Abdellah bin Nahrawi &amp; Hjh Saerah binti Sarbini</p>
-  <p class="nm-img rv" style="margin-top:4cqw"><img class="n-d" src="nama-dan.png" alt="dan"></p>
-  <p class="nm-img rv" style="margin-top:2cqw"><img class="n-p" src="nama-perempuan.png" alt="Mumtaz Nazura"></p>
-  <p class="par rv">Puteri kepada Yusof bin Ahmad &amp; Selamah binti Hj Abang Abu Bakar</p>
+  <p class="nm-img rv" id="nmL" style="margin-top:4cqw"><img class="n-l" src="nama-lelaki.png" alt="Mohd Asriq Syazwan"></p>
+  <p class="par rv" id="parL">Putera kepada Hj Abdellah bin Nahrawi &amp; Hjh Saerah binti Sarbini</p>
+  <p class="nm-img rv" id="nmD" style="margin-top:4cqw"><img class="n-d" src="nama-dan.png" alt="dan"></p>
+  <p class="nm-img rv" id="nmP" style="margin-top:2cqw"><img class="n-p" src="nama-perempuan.png" alt="Mumtaz Nazura"></p>
+  <p class="par rv" id="parP">Puteri kepada Yusof bin Ahmad &amp; Selamah binti Hj Abang Abu Bakar</p>
  </section>
 
  <!-- Scene 3: date, address, countdown, map / save-the-date -->
@@ -989,7 +989,11 @@ function groupPick(U){const kat=U.get("kat"),pihak=U.get("pihak")||"";
   let prev="";try{prev=sessionStorage.getItem("wed_grp_"+kat)||""}catch(e){}
   if(prev&&list.some(g=>g.name===prev)){sel.value=prev;sel.onchange()}})}
 /* Only the guest's own side's parents invite them: bride's guests see Yusof & Selamah, groom's guests see Hj Abdellah & Hjh Saerah */
-function hostSide(sd){const L=$("#hostL"),S=$("#hostS"),P=$("#hostP");if(!L||!S||!P)return;
+function hostSide(sd){
+ /* bride's guests: the bride's name comes first, then the groom */
+ const nL=$("#nmL"),pL=$("#parL"),nD=$("#nmD"),nP=$("#nmP"),pP=$("#parP");
+ if(nL&&pL&&nD&&nP&&pP){const par=nL.parentNode,bf=sd==="P";(bf?[nP,pP,nD,nL,pL]:[nL,pL,nD,nP,pP]).forEach(x=>par.appendChild(x));(bf?nP:nL).style.marginTop="4cqw";(bf?nL:nP).style.marginTop="2cqw"}
+ const L=$("#hostL"),S=$("#hostS"),P=$("#hostP");if(!L||!S||!P)return;
  L.hidden=sd==="P";P.hidden=sd==="L";S.hidden=sd==="L"||sd==="P";P.style.marginTop=sd==="P"?"5cqw":""}
 function rsvpClosedBox(){const d=rsvpBy();
  $("#rbox").innerHTML=`<div class="flex flex-col gap-3" style="align-items:center"><p class="lead" style="margin:0">Tempoh pengesahan kehadiran (RSVP) telah tamat${d?" pada "+esc(fmtMs(d)):""}.</p><p style="margin:0">Untuk sebarang pertanyaan, sila hubungi kami.</p><button type="button" class="btn ghost" id="rcl">Hubungi</button></div>`;
@@ -1128,11 +1132,11 @@ function printCard(mode){const base=location.href.split(/[?#]/)[0].replace(/[^/]
 <img class="bism" src="bismillah.png" alt=""><p class="it">Assalamualaikum &amp; Salam Sejahtera<br>Dengan penuh kesyukuran ke hadrat Ilahi, kami</p><div class="gap"></div>
 ${parents}<div class="gap"></div>
 <p class="it">Dengan seikhlas hati ingin menjemput<br>Tuan/ Puan/ Encik/ Cik</p><div class="blank"></div><p class="it">ke Majlis Perkahwinan anakanda kesayangan kami</p>
-<img class="nm n-l" src="nama-lelaki.png" alt=""><p class="it s" style="margin:.4cqw 0 .2cqw">dengan pasangan hatinya,</p><img class="nm n-p" src="nama-perempuan.png" alt=""><div class="rule"></div>
+${mode==="P"?'<img class="nm n-p" src="nama-perempuan.png" alt="" style="margin-top:1.6cqw"><p class="it s" style="margin:.4cqw 0 .2cqw">dengan pasangan hatinya,</p><img class="nm n-l" src="nama-lelaki.png" alt="" style="margin-top:0">':'<img class="nm n-l" src="nama-lelaki.png" alt=""><p class="it s" style="margin:.4cqw 0 .2cqw">dengan pasangan hatinya,</p><img class="nm n-p" src="nama-perempuan.png" alt="">'}<div class="rule"></div>
 <div class="row"><div class="qr"><img src="qr-lokasi.png" alt=""><span>Imbas Lokasi</span></div><div class="info"><p class="big">${esc(evDayUp()).replace(" | "," &nbsp;|&nbsp; ")}</p><p class="sm" style="margin-top:.3cqw">Waktu Majlis: ${esc(evTime(EV().time))}${EV().arrive?"<br>Ketibaan Pengantin: "+esc(evTime(EV().arrive)):""}</p><p class="big" style="margin-top:1.2cqw">${esc(EV().venue.toUpperCase())}</p><p class="sm" style="margin-top:.2cqw">${[EV().addr1,EV().addr2].filter(Boolean).map(esc).join("<br>")}</p></div></div>
 <p class="sm ct" style="margin-top:2cqw">Untuk Dihubungi:<br>${ct}</p>
 <p class="it" style="margin-top:1.8cqw;font-size:2.45cqw;opacity:.9">Semoga dengan kehadiran &amp; doa para hadirin<br>dapat memeriahkan majlis ini serta diberkati Allah SWT.</p></div></section>
-<script>(async()=>{try{await document.fonts.ready}catch(e){}await Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));setTimeout(()=>{try{print()}catch(e){}},400)})()<\/script></body></html>`;
+<script>(async()=>{try{await document.fonts.ready}catch(e){}await Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));const bad=[...document.images].filter(i=>!i.naturalWidth).map(i=>i.getAttribute("src"));if(bad.length){const b=document.querySelector(".bar");b.style.background="#ffefef";b.innerHTML="<span style=\"color:#c00;font-weight:600\">Gambar belum ada di GitHub: "+bad.join(", ")+". Upload fail ini dahulu, kemudian cuba lagi.</span>";return}setTimeout(()=>{try{print()}catch(e){}},400)})()<\/script></body></html>`;
  const w=window.open("","_blank");if(!w){toast(admTr("Please allow pop-ups to open the printed card"));return}w.document.open();w.document.write(html);w.document.close()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".pc-b");if(b){e.preventDefault();printCard(b.dataset.m)}},true);
 const targetPax=()=>{try{const v=+getLayout().target;if(v>0)return v}catch(e){}return CFG.targetPax};
