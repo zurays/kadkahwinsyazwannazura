@@ -895,7 +895,8 @@ html.desk .bfl .pb:nth-child(3){display:none}
 
 /* iPhone Safari: its floating address bar fades out the bottom strip of the page,
    so the menu labels sit higher and the menu colour fills that strip (no cut-off text, no gap) */
-html.ios-sf:not(.desk) #nav{padding-bottom:calc(.5rem + max(env(safe-area-inset-bottom,0px),26px))!important}
+html.ios-sf:not(.desk) #nav{padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(249,249,248,.86) 72%,#f9f9f8)!important}
+html.ios-sf:not(.desk),html.ios-sf:not(.desk) body{background-color:#f9f9f8}
 /* parents' lines under the names: a little bigger on phones, wrapped evenly */
 html:not(.desk) #main.pager #salam .par{font-size:3.75cqw!important;max-width:84cqw;text-wrap:balance}
 
@@ -1174,7 +1175,7 @@ function copy(t,msg){const ok=msg||"Pautan disalin";const fb=()=>{const a=docume
 /* ===== Music: local file "lagu.mp3" (same folder as this HTML) ===== */
 const bgm=$("#bgm");let playing=false,warned=false;
 const noFile=()=>{if(warned)return;warned=true;toast("Fail lagu.mp3 tidak ditemui. Letakkan dalam folder yang sama dengan fail HTML ini.")};
-let songSet=false;bgm.loop=false;
+let songSet=false;bgm.loop=true;
 /* keep the song inside the start/stop part set in admin. Re-applied whenever playback starts
    and again when the settings arrive from the server (they can arrive after the guest taps) */
 let segKey=null;
@@ -1423,8 +1424,9 @@ function editEvent(){const e=EV(),f=(n,l,v,t,x)=>`<label class="ev-f"><span>${ad
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".ev-edb")){e.preventDefault();editEvent()}},true);
 /* Song start time (stored with the event details so guests' cards get it without changing Code.gs) */
 const pT=v=>{v=String(v||"").trim();const m=v.match(/^(\d{1,2}):(\d{1,2})$/);return m?(+m[1])*60+(+m[2]):(/^\d+$/.test(v)?+v:-1)};
-const songStart=()=>Math.max(0,pT((EV()||{}).song));
-const songEnd=()=>{const e=pT((EV()||{}).songEnd);return e>songStart()?e:0};
+/* song option removed from admin: the song always plays whole from 0:00 and repeats */
+const songStart=()=>0;
+const songEnd=()=>0;
 const fmtSong=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
 const songRow=()=>`<div class="ct-row"><span>${admTr("Starts at")}</span><b>${fmtSong(songStart())}</b></div><div class="ct-row"><span>${admTr("Stops at")}</span><b>${songEnd()?fmtSong(songEnd()):admTr("End of song")}</b></div>`;
 function editSong(){const a=new Audio("lagu.mp3");let dur=300;a.preload="metadata";
@@ -1708,7 +1710,7 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
 <section class="ad-sec"><h2 class="ad-h ad-h-row">Event details<button type="button" class="btn ghost sm ev-edb">Edit</button></h2><p class="ad-note">Used on the invitation, WhatsApp message, calendar and printed card.</p><div id="evl" class="ad-card ct-list">${evRows()}</div></section>
 <section class="ad-sec"><h2 class="ad-h ad-h-row">Contact numbers on the card<button type="button" class="btn ghost sm ct-edb">Edit</button></h2><p class="ad-note">Shown when guests tap “Hubungi” on the invitation and printed on the card.</p><div id="ctl" class="ad-card ct-list">${ctRows()}</div></section>
 <section class="ad-sec"><h2 class="ad-h ad-h-row">RSVP closing date<button type="button" class="btn ghost sm rb-edb">Edit</button></h2><p class="ad-note">Goes into every WhatsApp invitation. After this date the invitation tells guests RSVP has closed.</p><div id="rbl" class="ad-card ct-list">${rbRow()}</div></section>
-<section class="ad-sec"><h2 class="ad-h ad-h-row">Song<button type="button" class="btn ghost sm sg-edb">Edit</button></h2><p class="ad-note">Which part of lagu.mp3 plays when a guest opens the card. It repeats between the start and stop points.</p><div id="sgl" class="ad-card ct-list">${songRow()}</div></section>
+
 <section class="ad-sec"><h2 class="ad-h">Printed card (A6 PDF)</h2><p class="ad-note">Uses the latest names, contact numbers and details. Opens the card; choose “Save as PDF” in the print window.</p><div class="ad-card pc-list"><button type="button" class="btn sm pc-b" data-m="both">Both sides’ parents</button><button type="button" class="btn sm pc-b" data-m="L">Groom’s parents only</button><button type="button" class="btn sm pc-b" data-m="P">Bride’s parents only</button></div></section>
 <section class="ad-sec"><h2 class="ad-h">Guest wishes</h2><p class="ad-note">Hide a wish to take it off the invitation (it stays in the Sheet), or delete it for good.</p><div id="wml" class="ad-card wm-list"></div></section>
 `;
@@ -2209,8 +2211,12 @@ route();
   const mg=9;let best=null;
   let low=null;
   for(let k=1;k>=.6&&!best;k-=.02){const lo=ymin-(oy+(top-oy)*k),hi=ymax-(oy+(bot-oy)*k);if(lo>hi)continue;
-   const d0=Math.min(hi,Math.max(lo,0));
-   for(let s=0;s<=(hi-lo)+6&&!best;s+=5){for(const dy of s?[d0+s,d0-s]:[d0]){if(dy<lo-.1||dy>hi+.1)continue;if(!frHit(F,B,k,dy,ox,oy,mg)){best=[k,dy];break}}}
+   /* cover keeps its designed spot when it is already clear; other pages sit centred in the clear space between the flowers */
+   if(pg.id==="cover"&&k===1&&lo<=0&&hi>=0&&!frHit(F,B,1,0,ox,oy,mg)){best=[1,0];break}
+   let run=null,rs=null;const st=3;
+   for(let dy=lo;dy<=hi+.01;dy+=st){const ok=!frHit(F,B,k,dy,ox,oy,mg);if(ok){if(rs===null)rs=dy}else if(rs!==null){if(!run||dy-st-rs>run[1]-run[0])run=[rs,dy-st];rs=null}}
+   if(rs!==null){const e=Math.min(hi,lo+Math.floor((hi-lo)/st)*st);if(!run||e-rs>run[1]-run[0])run=[rs,e]}
+   if(run){best=[k,(run[0]+run[1])/2];break}
    if(!best&&k<.62){const d0b=Math.min(hi,Math.max(lo,0));for(let dy=lo;dy<=hi;dy+=6){const n=frHit(F,B,k,dy,ox,oy,mg,1);if(!low||n<low[2]||(n===low[2]&&Math.abs(dy-d0b)<Math.abs(low[1]-d0b)))low=[k,dy,n]}}}
   if(!best)best=low;if(!best)return;if(c.__frDone&&pg.classList.contains("cur"))c.style.transition="translate .8s cubic-bezier(.3,.7,.3,1),scale .8s cubic-bezier(.3,.7,.3,1)";c.__frDone=1;c.style.translate=best[1]?"0 "+best[1].toFixed(1)+"px":"";c.style.scale=best[0]<1?best[0].toFixed(3):""}catch(e){}}
  window.__clearFr=()=>{try{P&&P[cur]&&clearFr(P[cur])}catch(e){}};
