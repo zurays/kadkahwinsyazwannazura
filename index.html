@@ -5,21 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f9f9f8">
-<script>/* Desktop/tablet-landscape: show the card as a neat phone-sized card in the middle of the screen */
-(function(){try{var q=location.search,h=location.hash;
- if(/[?&]embed=1/.test(q)&&window.top!==window){addEventListener("hashchange",function(){if(/^#(admin|checkin)/i.test(location.hash)){try{top.location.href=top.location.pathname+location.hash}catch(e){}}});}
- var wide=innerWidth>=700&&innerWidth/innerHeight>=.8;if(/[?&]embed=1/.test(q)||window.top!==window||!wide)return;
- if(/^#(admin|checkin)/i.test(h)){addEventListener("hashchange",function(){if(!/^#(admin|checkin)/i.test(location.hash))location.reload()});return}
- window.stop();var src=location.pathname+(q?q+"&":"?")+"embed=1"+h;
- document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+(document.title||"Walimatulurus")+'</title><style>'
- +'html,body{margin:0;height:100%;overflow:hidden;background:#fbfaf8}'
- +'body{display:flex;align-items:stretch;justify-content:center}'
- +'.bg{position:fixed;inset:-60px;background:url(s-bg-depan2.jpg) center/cover no-repeat;filter:blur(26px);opacity:.55}'
- +'.bg2{position:fixed;inset:0;background:radial-gradient(ellipse 60% 80% at 50% 50%,#fbfaf8 30%,rgba(251,250,248,.55) 100%)}'
- +'.ph{position:relative;height:100vh;width:min(100vw,66vh,700px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}'
- +'.ph iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'
- +'</style></head><body><div class="bg"></div><div class="bg2"></div><div class="ph"><iframe src="'+src.replace(/"/g,"&quot;")+'" allow="autoplay; clipboard-write" title="Kad jemputan"></iframe></div></body>';
-}catch(e){}})();</script>
+<script>(function(){function f(){var d=innerWidth>=900&&innerWidth/innerHeight>=1.15;document.documentElement.classList.toggle("desk",d)}f();addEventListener("resize",f)})()</script>
 
 <title>Walimatulurus · Syazwan &amp; Nazura</title>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Montserrat:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
@@ -888,6 +874,23 @@ html.gc5 .th-satin .deco .guest::before,html.gc5 .th-satin .deco .guest::after{b
 /* tall phones (most Android, iPhone Pro Max): enlarge the front pictures so the frame fills the height */
 @media (max-aspect-ratio:1/2.05){.th-satin #intro{--iw:116vw!important}#main.pager #cover::before{background-size:116% auto!important}#main.pager #cover .cv2{padding-top:calc(52vw + env(safe-area-inset-top,0px))!important}}
 @media (max-aspect-ratio:1/2.2){.th-satin #intro{--iw:124vw!important}#main.pager #cover::before{background-size:124% auto!important}}
+
+/* ===== WEB VIEW (komputer / tablet melintang): penuh skrin ===== */
+html.desk #main.pager .col>section.scene,html.desk #main.pager .col>section.scene:not(#cover),html.desk #main.pager #cover{--pt:8vh!important;--pb:6vh!important;background:url("dk-tl.webp") left top/auto 54vh no-repeat,url("dk-tr.webp") right top/auto 54vh no-repeat,url("dk-bl.webp") left bottom/auto 54vh no-repeat,url("dk-br.webp") right bottom/auto 54vh no-repeat,#fbfaf8!important;
+ padding:9vh calc(50vw - 300px) calc(var(--navh,68px) + 7vh)!important;bottom:0!important;top:0!important}
+html.desk .col{max-width:520px!important}
+html.desk #main.pager #cover::before,html.desk #main.pager #cover::after,html.desk #main.pager .col>section.scene::before,html.desk #main.pager .col>section.scene::after{display:none!important}
+html.desk #cover{container-type:normal!important}
+html.desk #main.pager #cover .cv2{padding:0!important;width:100%!important;max-width:600px!important;margin:auto!important}
+html.desk #main.pager #cover .cv2 .cv2-q{margin-left:0!important;margin-right:0!important}
+html.desk .th-satin .door.l,html.desk .door.l{background-image:url("dk-tl.webp"),url("dk-bl.webp")!important;background-size:auto 54vh,auto 54vh!important;background-position:left top,left bottom!important;background-color:#fbfaf8!important}
+html.desk .th-satin .door.r,html.desk .door.r{background-image:url("dk-tr.webp"),url("dk-br.webp")!important;background-size:auto 54vh,auto 54vh!important;background-position:right top,right bottom!important;background-color:#fbfaf8!important}
+html.desk #nav{padding-left:calc(50% - 330px)!important;padding-right:calc(50% - 330px)!important}
+html.desk #fburst .fb{width:calc(var(--sz) * .3)!important;height:calc(var(--sz) * .3)!important;margin:calc(var(--sz) * -.15) 0 0 calc(var(--sz) * -.15)!important}
+html.desk .bfl .pb{width:56px!important;height:56px!important;margin:-28px 0 0 -28px!important}
+html.desk .bfl .pb:nth-child(1){left:13%!important;top:24%!important}
+html.desk .bfl .pb:nth-child(2){left:88%!important;top:78%!important}
+html.desk .bfl .pb:nth-child(3){display:none}
 /* ===== Safari iPhone: penuh skrin, bunga tak terpotong, menu lutsinar ===== */
 html,body,.th-satin body{background:#f9f9f8!important}
 #main.pager #cover::after{mix-blend-mode:multiply}
@@ -2137,7 +2140,7 @@ route();
   if(h>av+1){const z=Math.max(.55,av/h);w.style.transform="scale("+z.toFixed(4)+")";w.style.marginBottom=(-(h*(1-z))).toFixed(1)+"px"}}
  addEventListener("resize",()=>{if(P&&P[cur])fitPg(P[cur])});
  function show(n,back){if(busy||n<0||n>=P.length||n===cur)return;busy=true;clearTimeout(nextT);
-  const old=P[cur],nw=P[n],fxOld=FX[(cur<0?0:cur)%FX.length],fxNew=FX[n%FX.length];
+  const old=P[cur],nw=P[n],DK=document.documentElement.classList.contains("desk"),SL={i:[{opacity:0,transform:"translateX(10%)"},{opacity:1,transform:"translateX(0)"}],o:[{opacity:1,transform:"translateX(0)"},{opacity:0,transform:"translateX(-10%)"}]},fxOld=DK?SL:FX[(cur<0?0:cur)%FX.length],fxNew=DK?SL:FX[n%FX.length];
   if(old){const a=old.animate(back?fxNew.i.slice().reverse():fxOld.o,{duration:1150,easing:"cubic-bezier(.45,0,.25,1)",fill:"forwards"});a.onfinish=()=>{old.classList.remove("cur");a.cancel()}}
   nw.classList.add("cur");fitPg(nw);nw.scrollTop=0;cur=n;dots();
   const b=nw.animate(back?fxOld.o.slice().reverse():fxNew.i,{duration:1700,delay:old?300:0,easing:"cubic-bezier(.16,.84,.3,1)",fill:"backwards"});
