@@ -17,11 +17,7 @@
  +'.bg2{position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(255,255,255,.35),rgba(255,255,255,.75))}'
  +'.ph{position:relative;height:min(calc(100vh - 48px),940px);aspect-ratio:9/19.5;max-width:calc(100vw - 48px);border-radius:34px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(40,30,50,.22),0 0 0 1px rgba(0,0,0,.06)}'
  +'.ph iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'
- +'
-/* tall phones (most Android, iPhone Pro Max): enlarge the front pictures so the frame fills the height */
-@media (max-aspect-ratio:1/2.05){.th-satin #intro{--iw:116vw!important}#main.pager #cover::before{background-size:116% auto!important}#main.pager #cover .cv2{padding-top:calc(52vw + env(safe-area-inset-top,0px))!important}}
-@media (max-aspect-ratio:1/2.2){.th-satin #intro{--iw:124vw!important}#main.pager #cover::before{background-size:124% auto!important}}
-</style></head><body><div class="bg"></div><div class="bg2"></div><div class="ph"><iframe src="'+src.replace(/"/g,"&quot;")+'" allow="autoplay; clipboard-write" title="Kad jemputan"></iframe></div></body>';
+ +'</style></head><body><div class="bg"></div><div class="bg2"></div><div class="ph"><iframe src="'+src.replace(/"/g,"&quot;")+'" allow="autoplay; clipboard-write" title="Kad jemputan"></iframe></div></body>';
 }catch(e){}})();</script>
 
 <title>Walimatulurus · Syazwan &amp; Nazura</title>
@@ -887,6 +883,10 @@ html.gc5 .th-satin #gname,html.gc5 .th-satin .deco .guest,html.gc5 #gname,html.g
 html.gc5{--gl:#7a2340}
 html.gc5 .th-satin .deco .guest::before,html.gc5 .th-satin .deco .guest::after{background:linear-gradient(90deg,transparent,#5d4a8c 25%,#7a2340 50%,#4d6896 75%,transparent)!important}
 
+#main.pager #penutup .foot{margin-top:6cqw!important;font:500 3cqw Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,29,34,.45)!important}#main.pager #penutup .foot a{color:inherit!important;text-decoration:none;border-bottom:1px solid rgba(29,29,34,.25);padding-bottom:1px}
+/* tall phones (most Android, iPhone Pro Max): enlarge the front pictures so the frame fills the height */
+@media (max-aspect-ratio:1/2.05){.th-satin #intro{--iw:116vw!important}#main.pager #cover::before{background-size:116% auto!important}#main.pager #cover .cv2{padding-top:calc(52vw + env(safe-area-inset-top,0px))!important}}
+@media (max-aspect-ratio:1/2.2){.th-satin #intro{--iw:124vw!important}#main.pager #cover::before{background-size:124% auto!important}}
 /* ===== Safari iPhone: penuh skrin, bunga tak terpotong, menu lutsinar ===== */
 html,body,.th-satin body{background:#f9f9f8!important}
 #main.pager #cover::after{mix-blend-mode:multiply}
@@ -995,9 +995,8 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
   <p class="t doa-t rv" style="margin-top:0">Ya Allah Ya Tuhan kami,<br>Kurniakanlah kepada mereka zuriat<br>yang soleh dan solehah, serta rezeki<br>yang luas dan diberkati. Lindungilah<br>mereka daripada segala fitnah, dugaan<br>yang melemahkan, dan godaan yang<br>menyesatkan.</p>
   <p class="t doa-t rv" style="margin-top:5cqw">Ya Allah Yang Maha Pengampun,<br>Jadikanlah rumah tangga ini sebagai<br>taman-taman syurga, tempat berlindung<br>dari keletihan dunia. Peliharalah mereka<br>dalam iman, dan himpunkanlah mereka<br>semula di syurga-Mu nanti,<br>sebagaimana Engkau himpunkan<br>mereka hari ini dalam ikatan yang halal.</p>
   <p class="t doa-t rv" style="margin-top:5cqw"><i>Amin Ya Rabbal 'Alamin.</i></p>
+  <p class="foot"><a href="#admin">Admin</a></p>
  </section>
-
- <p class="foot"><a href="#admin">Admin</a></p>
  </div>
 </main>
 <nav id="nav" aria-label="Menu pantas"></nav>
