@@ -5,6 +5,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f9f9f8">
+<script>/* Desktop/tablet-landscape: show the card as a neat phone-sized card in the middle of the screen */
+(function(){try{var q=location.search,h=location.hash;
+ var wide=innerWidth>=700&&innerWidth/innerHeight>=.8;if(/[?&]embed=1/.test(q)||window.top!==window||!wide)return;
+ if(/^#(admin|checkin)/i.test(h)){addEventListener("hashchange",function(){if(!/^#(admin|checkin)/i.test(location.hash))location.reload()});return}
+ window.stop();var src=location.pathname+(q?q+"&":"?")+"embed=1"+h;
+ document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+(document.title||"Walimatulurus")+'</title><style>'
+ +'html,body{margin:0;height:100%;overflow:hidden;background:#f7f6f3}'
+ +'body{display:flex;align-items:center;justify-content:center}'
+ +'.bg{position:fixed;inset:-40px;background:url(s-bg-depan2.jpg) center/cover no-repeat;filter:blur(18px) saturate(1.05);opacity:.55}'
+ +'.bg2{position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(255,255,255,.35),rgba(255,255,255,.75))}'
+ +'.ph{position:relative;height:min(calc(100vh - 48px),940px);aspect-ratio:9/19.5;max-width:calc(100vw - 48px);border-radius:34px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(40,30,50,.22),0 0 0 1px rgba(0,0,0,.06)}'
+ +'.ph iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'
+ +'
+/* tall phones (most Android, iPhone Pro Max): enlarge the front pictures so the frame fills the height */
+@media (max-aspect-ratio:1/2.05){.th-satin #intro{--iw:116vw!important}#main.pager #cover::before{background-size:116% auto!important}#main.pager #cover .cv2{padding-top:calc(52vw + env(safe-area-inset-top,0px))!important}}
+@media (max-aspect-ratio:1/2.2){.th-satin #intro{--iw:124vw!important}#main.pager #cover::before{background-size:124% auto!important}}
+</style></head><body><div class="bg"></div><div class="bg2"></div><div class="ph"><iframe src="'+src.replace(/"/g,"&quot;")+'" allow="autoplay; clipboard-write" title="Kad jemputan"></iframe></div></body>';
+}catch(e){}})();</script>
+
 <title>Walimatulurus · Syazwan &amp; Nazura</title>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Montserrat:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -718,8 +737,12 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 #main.pager #cover{background:#fefefe!important}
 #main.pager #cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56vw;background:url("s-bg-bawah4.jpg") center bottom/100% auto no-repeat;z-index:0;pointer-events:none}
 .th-satin body,.th-satin #main.pager .col>section.scene{background-color:#fefefe!important}
-#main.pager .col>section.scene{top:calc(-1*env(safe-area-inset-top,0px))!important;bottom:var(--navh,68px)!important;min-height:0!important}
-#main.pager .col>section.scene:not(#cover){padding-top:calc(var(--pt) + env(safe-area-inset-top,0px))!important}
+#main.pager .col>section.scene{top:calc(-1*env(safe-area-inset-top,0px))!important;bottom:0!important;min-height:0!important}
+#main.pager .col>section.scene:not(#cover){padding-top:calc(var(--pt) + env(safe-area-inset-top,0px))!important;padding-bottom:calc(var(--pb) + var(--navh,68px))!important}
+/* frame grows with the screen: taller phones get a taller top drape and bottom flowers */
+#main.pager .col>section.deco::before{height:max(61.3vw,34vh)!important;background-size:max(100%,calc(34vh / .613)) auto!important;background-position:left top!important}
+#main.pager .col>section.deco::after{height:max(56.4vw,calc(30vh + var(--navh,68px)))!important;background-size:max(100%,calc((30vh + var(--navh,68px)) / .564)) auto!important;background-position:right bottom!important}
+#main.pager #cover::after{height:max(56vw,calc(30vh + var(--navh,68px)))!important;background-size:max(100%,calc((30vh + var(--navh,68px)) / .564)) auto!important;background-position:right bottom!important}
 #main.pager .pfit>*{position:relative;z-index:1;margin:0;max-width:100%;flex:none}
 #main.pager .rv:not(img){filter:none!important}
 #main.pager .rv{transition:opacity .9s ease-out,transform 1.1s cubic-bezier(.2,.7,.2,1),-webkit-mask-position 1.3s cubic-bezier(.33,.6,.3,1),mask-position 1.3s cubic-bezier(.33,.6,.3,1)!important;transition-delay:var(--d,0ms)!important}
@@ -869,7 +892,7 @@ html,body,.th-satin body{background:#f9f9f8!important}
 #main.pager #cover::after{mix-blend-mode:multiply}
 #main.pager #cover .cv2{padding-top:calc(44vw + env(safe-area-inset-top,0px))!important}
 #intro{top:calc(-1*env(safe-area-inset-top,0px))!important;bottom:calc(-1*env(safe-area-inset-bottom,0px))!important;height:auto!important}
-.th-satin #nav{background:rgba(255,255,255,.28)!important;-webkit-backdrop-filter:blur(14px) saturate(1.3)!important;backdrop-filter:blur(14px) saturate(1.3)!important;border-top:1px solid rgba(255,255,255,.7)!important;box-shadow:none!important}
+.th-satin #nav{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.42))!important;-webkit-backdrop-filter:blur(12px) saturate(1.25)!important;backdrop-filter:blur(12px) saturate(1.25)!important;border-top:1px solid rgba(29,29,34,.28)!important;box-shadow:0 -10px 26px rgba(0,0,0,.06)!important}
 </style>
 <script>(function(){try{var t=new URLSearchParams(location.search).get("tema");if(!/^#(admin|checkin)/.test(location.hash))document.documentElement.classList.add("th-satin")}catch(e){}})();</script>
 </head>
@@ -994,10 +1017,10 @@ const CFG={date:new Date(2027,7,29,10,0,0),
  adminPassword:"admin2027",KEY:"wedding_guests_v4",WKEY:"wedding_wishes_v1"};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 /* ===== Event details: editable in Admin, used by the card, WhatsApp, calendar and printed card ===== */
-const EV_DEF={date:"2027-08-29",time:"10:00",arrive:"10:30",venue:"Arcum Tent, Majma Mall",addr1:"Lorong P. Ramlee 5A,",addr2:"93400 Kuching, Sarawak",map:CFG.mapUrl};
+const EV_DEF={song:"",date:"2027-08-29",time:"10:00",arrive:"10:30",venue:"Arcum Tent, Majma Mall",addr1:"Lorong P. Ramlee 5A,",addr2:"93400 Kuching, Sarawak",map:CFG.mapUrl};
 const EV=()=>{let e=window.__event;if(!e||typeof e!=="object"){try{e=getLayout().event}catch(x){e=null}}
  if(!e||typeof e!=="object"){try{e=JSON.parse(localStorage.getItem("wed_event")||"null")}catch(x){e=null}}
- const o={...EV_DEF};if(e&&typeof e==="object")Object.keys(EV_DEF).forEach(k=>{if(typeof e[k]==="string"&&(e[k].trim()||k==="arrive"||k==="map"))o[k]=e[k].trim()});
+ const o={...EV_DEF};if(e&&typeof e==="object")Object.keys(EV_DEF).forEach(k=>{if(typeof e[k]==="string"&&(e[k].trim()||k==="arrive"||k==="map"||k==="song"))o[k]=e[k].trim()});
  if(!/^\d{4}-\d{2}-\d{2}$/.test(o.date))o.date=EV_DEF.date;if(!/^\d{2}:\d{2}$/.test(o.time))o.time=EV_DEF.time;if(o.arrive&&!/^\d{2}:\d{2}$/.test(o.arrive))o.arrive="";return o};
 const evStart=e=>Date.parse((e||EV()).date+"T"+(e||EV()).time+":00+08:00");
 const evTime=(t,low)=>{if(!t)return"";let [h,m]=t.split(":").map(Number);const part=h<12?"Pagi":h<14?"Tengah Hari":h<19?"Petang":"Malam";const h12=h%12||12;const s=String(h12).padStart(2,"0")+(low?".":":")+String(m).padStart(2,"0")+" "+(low?part.toLowerCase():part);return s};
@@ -1126,7 +1149,9 @@ function copy(t,msg){const ok=msg||"Pautan disalin";const fb=()=>{const a=docume
 /* ===== Music: local file "lagu.mp3" (same folder as this HTML) ===== */
 const bgm=$("#bgm");let playing=false,warned=false;
 const noFile=()=>{if(warned)return;warned=true;toast("Fail lagu.mp3 tidak ditemui. Letakkan dalam folder yang sama dengan fail HTML ini.")};
+let songSet=false;bgm.loop=false;bgm.addEventListener("ended",()=>{try{bgm.currentTime=songStart()}catch(e){}if(playing)bgm.play().catch(()=>{})});
 function music(on){playing=on;const b=$("#mus");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);
+ if(on&&!songSet){songSet=true;const st=songStart();if(st){const go=()=>{try{bgm.currentTime=st}catch(e){}};if(bgm.readyState>=1)go();else bgm.addEventListener("loadedmetadata",go,{once:true})}}
  if(on){const r=bgm.play();if(r&&r.catch)r.catch(()=>{playing=false;b.classList.remove("on");b.setAttribute("aria-pressed","false");
   if(bgm.error){noFile();return}
   toast("Tekan butang ♪ untuk memainkan lagu.");
@@ -1349,8 +1374,23 @@ function editEvent(){const e=EV(),f=(n,l,v,t,x)=>`<label class="ev-f"><span>${ad
   if(!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||!/^\d{2}:\d{2}$/.test(o.time)||!o.venue){toast(admTr("Please fill in the date, time and venue"));return}
   if(o.map===EV_DEF.map&&(o.venue!==EV_DEF.venue||o.addr1!==EV_DEF.addr1))o.map=""; /* old Arcum search link would point to the wrong place */
   if(o.map&&!/^https?:\/\//.test(o.map)){toast(admTr("The map link must start with https://"));return}
-  const L=getLayout();L.event=o;window.__event=undefined;try{localStorage.setItem("wed_event",JSON.stringify(o))}catch(e){}saveLayout();applyEvent();m.remove();const el=$("#evl");if(el)el.innerHTML=evRows();toast(admTr("✓ Event details saved"))}}
+  if(EV().song)o.song=EV().song;const L=getLayout();L.event=o;window.__event=undefined;try{localStorage.setItem("wed_event",JSON.stringify(o))}catch(e){}saveLayout();applyEvent();m.remove();const el=$("#evl");if(el)el.innerHTML=evRows();toast(admTr("✓ Event details saved"))}}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".ev-edb")){e.preventDefault();editEvent()}},true);
+/* Song start time (stored with the event details so guests' cards get it without changing Code.gs) */
+const songStart=()=>{const v=String((EV()||{}).song||"").trim(),m=v.match(/^(\d{1,2}):(\d{1,2})$/);return m?(+m[1])*60+(+m[2]):(/^\d+$/.test(v)?+v:0)};
+const fmtSong=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+const songRow=()=>`<div class="ct-row"><span>${admTr("Song starts at")}</span><b>${fmtSong(songStart())}</b></div>`;
+function editSong(){const cur=songStart(),a=new Audio("lagu.mp3");let dur=0;a.preload="metadata";
+ const m=modal(`<h2>${admTr("Song start")}</h2><p style="margin:.3rem 0 .8rem;font-size:.85rem">${admTr("Choose where the song begins when a guest opens the card. Format minutes:seconds, e.g. 0:45.")}</p><form id="sgf" class="grid gap-3"><input class="inp" name="t" value="${fmtSong(cur)}" placeholder="0:45" inputmode="numeric"><input type="range" id="sgr" min="0" max="300" step="1" value="${cur}" style="width:100%"><div class="flex gap-2" style="flex-wrap:wrap"><button class="btn ghost" type="button" id="sgp">▶ ${admTr("Listen from here")}</button><button class="btn" type="submit">${admTr("Save")}</button><button class="btn ghost" type="button" id="cl">${admTr("Cancel")}</button></div></form>`);
+ const inp=$("#sgf",m).t,rng=$("#sgr",m),parse=v=>{const x=String(v).trim().match(/^(\d{1,2}):(\d{1,2})$/);return x?(+x[1])*60+(+x[2]):(/^\d+$/.test(String(v).trim())?+v:-1)};
+ a.onloadedmetadata=()=>{dur=Math.floor(a.duration||0);if(dur)rng.max=dur};
+ rng.oninput=()=>{inp.value=fmtSong(+rng.value)};inp.oninput=()=>{const t=parse(inp.value);if(t>=0)rng.value=t};
+ const stop=()=>{try{a.pause()}catch(e){}};
+ $("#sgp",m).onclick=()=>{const t=parse(inp.value);if(t<0){toast(admTr("Please enter a time like 0:45"));return}if(!a.paused){stop();$("#sgp",m).textContent="▶ "+admTr("Listen from here");return}a.currentTime=t;a.play().then(()=>{$("#sgp",m).textContent="❚❚ "+admTr("Stop")}).catch(()=>toast(admTr("lagu.mp3 could not be played")))};
+ $("#cl",m).onclick=()=>{stop();m.remove()};
+ $("#sgf",m).onsubmit=x=>{x.preventDefault();const t=parse(inp.value);if(t<0||(dur&&t>=dur)){toast(admTr("Please enter a time like 0:45"));return}stop();
+  const L=getLayout(),e={...EV(),song:fmtSong(t)};L.event=e;window.__event=undefined;try{localStorage.setItem("wed_event",JSON.stringify(e))}catch(z){}saveLayout();m.remove();const el=$("#sgl");if(el)el.innerHTML=songRow();toast(admTr("✓ Song start saved"))}}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".sg-edb")){e.preventDefault();editSong()}},true);
 /* Catering summary: confirmed pax by side and table */
 const tblSort=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"});
 function caterData(){const Y=guests.filter(g=>g.status==="yes"),P=guests.filter(g=>g.status==="pending"),N=guests.filter(g=>g.status==="no");
@@ -1615,6 +1655,7 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
 <section class="ad-sec"><h2 class="ad-h ad-h-row">Event details<button type="button" class="btn ghost sm ev-edb">Edit</button></h2><p class="ad-note">Used on the invitation, WhatsApp message, calendar and printed card.</p><div id="evl" class="ad-card ct-list">${evRows()}</div></section>
 <section class="ad-sec"><h2 class="ad-h ad-h-row">Contact numbers on the card<button type="button" class="btn ghost sm ct-edb">Edit</button></h2><p class="ad-note">Shown when guests tap “Hubungi” on the invitation and printed on the card.</p><div id="ctl" class="ad-card ct-list">${ctRows()}</div></section>
 <section class="ad-sec"><h2 class="ad-h ad-h-row">RSVP closing date<button type="button" class="btn ghost sm rb-edb">Edit</button></h2><p class="ad-note">Goes into every WhatsApp invitation. After this date the invitation tells guests RSVP has closed.</p><div id="rbl" class="ad-card ct-list">${rbRow()}</div></section>
+<section class="ad-sec"><h2 class="ad-h ad-h-row">Song<button type="button" class="btn ghost sm sg-edb">Edit</button></h2><p class="ad-note">Where lagu.mp3 starts playing when a guest opens the card. It loops back to this point.</p><div id="sgl" class="ad-card ct-list">${songRow()}</div></section>
 <section class="ad-sec"><h2 class="ad-h">Printed card (A6 PDF)</h2><p class="ad-note">Uses the latest names, contact numbers and details. Opens the card; choose “Save as PDF” in the print window.</p><div class="ad-card pc-list"><button type="button" class="btn sm pc-b" data-m="both">Both sides’ parents</button><button type="button" class="btn sm pc-b" data-m="L">Groom’s parents only</button><button type="button" class="btn sm pc-b" data-m="P">Bride’s parents only</button></div></section>
 <section class="ad-sec"><h2 class="ad-h">Guest wishes</h2><p class="ad-note">Hide a wish to take it off the invitation (it stays in the Sheet), or delete it for good.</p><div id="wml" class="ad-card wm-list"></div></section>
 `;
@@ -1766,7 +1807,7 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
   const lo=$("#lyold");if(lo)lo.innerHTML=REMOTE()&&(window.__sv||0)<4?`<div class="ad-old">The Google Sheet script does not support floor plans yet, so this plan is saved in <b>this browser only</b>. Update <b>Code.gs</b> (Deploy &gt; Manage deployments &gt; Edit &gt; New version) so the plan is shared with all admins.</div>`:"";
   drawFloor();drawPanel();drawTList()}
 
- function drawSet(){const a=$("#evl");if(a)a.innerHTML=evRows();const b=$("#ctl");if(b)b.innerHTML=ctRows();const c=$("#rbl");if(c)c.innerHTML=rbRow();try{drawWishAdmin()}catch(e){}}
+ function drawSet(){const a=$("#evl");if(a)a.innerHTML=evRows();const b=$("#ctl");if(b)b.innerHTML=ctRows();const c=$("#rbl");if(c)c.innerHTML=rbRow();const sg=$("#sgl");if(sg)sg.innerHTML=songRow();try{drawWishAdmin()}catch(e){}}
  const draw=tab==="meja"?drawMeja:tab==="tetapan"?drawSet:drawGuests;
  const ROOT=T.firstElementChild,live=()=>ROOT.isConnected;
  refresh=()=>{if(live())draw()};draw();
@@ -2189,5 +2230,6 @@ route();
  const b=document.getElementById("openBtn");if(b)b.addEventListener("click",()=>setTimeout(start,3200));
 })();</script>
 <script>document.documentElement.classList.add("gc5","gsh")</script>
+<script>try{Object.assign(ADM_BM,{"Song":"Lagu","Song starts at":"Lagu bermula pada","Song start":"Mula lagu","Choose where the song begins when a guest opens the card. Format minutes:seconds, e.g. 0:45.":"Pilih saat lagu bermula bila tetamu buka kad. Format minit:saat, contoh 0:45.","Listen from here":"Dengar dari sini","Stop":"Berhenti","Please enter a time like 0:45":"Sila masukkan masa seperti 0:45","✓ Song start saved":"✓ Mula lagu disimpan","lagu.mp3 could not be played":"lagu.mp3 tidak dapat dimainkan","Where lagu.mp3 starts playing when a guest opens the card. It loops back to this point.":"Saat lagu.mp3 mula dimainkan bila tetamu buka kad. Bila habis, lagu ulang dari saat ini."})}catch(e){}</script>
 </body>
 </html>
