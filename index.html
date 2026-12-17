@@ -876,15 +876,15 @@ html.gc5 .th-satin .deco .guest::before,html.gc5 .th-satin .deco .guest::after{b
 @media (max-aspect-ratio:1/2.2){.th-satin #intro{--iw:124vw!important}#main.pager #cover::before{background-size:124% auto!important}}
 
 /* ===== WEB VIEW (komputer / tablet melintang): penuh skrin ===== */
-html.desk #main.pager .col>section.scene,html.desk #main.pager .col>section.scene:not(#cover),html.desk #main.pager #cover{--pt:8vh!important;--pb:6vh!important;background:url("dk-tl.webp") left top/auto 54vh no-repeat,url("dk-tr.webp") right top/auto 54vh no-repeat,url("dk-bl.webp") left bottom/auto 54vh no-repeat,url("dk-br.webp") right bottom/auto 54vh no-repeat,#fbfaf8!important;
+html.desk #main.pager .col>section.scene,html.desk #main.pager .col>section.scene:not(#cover),html.desk #main.pager #cover{--pt:8vh!important;--pb:6vh!important;background:url("dk-kiri.webp") left center/auto 100% no-repeat,url("dk-kanan.webp") right center/auto 100% no-repeat,#fff!important;
  padding:9vh calc(50vw - 300px) calc(var(--navh,68px) + 7vh)!important;bottom:0!important;top:0!important}
 html.desk .col{max-width:520px!important}
 html.desk #main.pager #cover::before,html.desk #main.pager #cover::after,html.desk #main.pager .col>section.scene::before,html.desk #main.pager .col>section.scene::after{display:none!important}
 html.desk #cover{container-type:normal!important}
-html.desk #main.pager #cover .cv2{padding:0!important;width:100%!important;max-width:600px!important;margin:auto!important}
+html.desk #main.pager #cover .cv2{padding:0!important;container-type:inline-size!important;width:min(560px,66vh)!important;max-width:none!important;margin:auto!important}
 html.desk #main.pager #cover .cv2 .cv2-q{margin-left:0!important;margin-right:0!important}
-html.desk .th-satin .door.l,html.desk .door.l{background-image:url("dk-tl.webp"),url("dk-bl.webp")!important;background-size:auto 54vh,auto 54vh!important;background-position:left top,left bottom!important;background-color:#fbfaf8!important}
-html.desk .th-satin .door.r,html.desk .door.r{background-image:url("dk-tr.webp"),url("dk-br.webp")!important;background-size:auto 54vh,auto 54vh!important;background-position:right top,right bottom!important;background-color:#fbfaf8!important}
+html.desk .th-satin .door.l,html.desk .door.l{background-image:url("dk-kiri.webp")!important;background-size:auto 100%!important;background-position:left center!important;background-repeat:no-repeat!important;background-color:#fff!important}
+html.desk .th-satin .door.r,html.desk .door.r{background-image:url("dk-kanan.webp")!important;background-size:auto 100%!important;background-position:right center!important;background-repeat:no-repeat!important;background-color:#fff!important}
 html.desk #nav{padding-left:calc(50% - 330px)!important;padding-right:calc(50% - 330px)!important}
 html.desk #fburst .fb{width:calc(var(--sz) * .3)!important;height:calc(var(--sz) * .3)!important;margin:calc(var(--sz) * -.15) 0 0 calc(var(--sz) * -.15)!important}
 html.desk .bfl .pb{width:56px!important;height:56px!important;margin:-28px 0 0 -28px!important}
