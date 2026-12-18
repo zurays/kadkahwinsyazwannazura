@@ -917,6 +917,29 @@ html.desk #pgdots{right:10px!important}html.desk #pgdots i{width:9px;height:9px;
 
 /* phones: bottom-right flowers sit a little further right and lower, leaving more room for the text */
 html:not(.desk) #main.pager .col>section.deco::after,html:not(.desk) #main.pager #cover::after{translate:6% 7%}
+
+/* doa page: more room under the bismillah */
+html:not(.desk) #penutup .bism{margin-bottom:5cqw!important}
+/* phone cover: even spacing between Walimatulurus, monogram, names, date and verse */
+html.th-satin:not(.desk) .cv2-mono{margin:.8cqw auto 5cqw!important}
+html.th-satin:not(.desk) .cv2-date{margin-top:4.8cqw!important}
+html.th-satin:not(.desk) .cv2-q{margin-top:3.6cqw!important}
+
+/* phone RSVP: tighter spacing inside the form, so the whole page can be shown bigger between the flowers */
+html.th-satin:not(.desk) #rsvp #rf{gap:8px!important}
+html.th-satin:not(.desk) #rsvp #rf textarea{min-height:0!important;height:3.3em!important}
+html.th-satin:not(.desk) #rsvp #rsvpSub{margin:1cqw 0 3.5cqw!important}
+/* phone RSVP: smaller guest-total box, so the form above it can be bigger */
+html.th-satin:not(.desk) #live.live{max-width:50cqw!important;margin:3cqw auto 0!important;padding:1.4cqw 3cqw 1.2cqw!important}
+html.th-satin:not(.desk) #live .lv-t{font-size:clamp(7.5px,1.9cqw,9.5px)!important;letter-spacing:.1em}
+html.th-satin:not(.desk) #live .lv-n{font-size:clamp(14px,4.4cqw,19px)!important;margin:.3cqw 0 .6cqw!important}
+html.th-satin:not(.desk) #live .lv-g{gap:2cqw!important;padding-top:.8cqw!important}
+html.th-satin:not(.desk) #live .lv-g div{padding:1cqw .5cqw!important}
+html.th-satin:not(.desk) #live .lv-g b{font-size:clamp(11px,3.4cqw,15px)!important}
+html.th-satin:not(.desk) #live .lv-g span{font-size:clamp(7px,1.9cqw,9px)!important;line-height:1.2}
+
+/* phone: Admin link sits low on the last page, just above the menu */
+html:not(.desk) #main.pager #penutup .foot{position:absolute!important;left:0;right:0;bottom:calc(var(--navh,68px) + 22px);margin:0!important;padding:0!important;z-index:3;text-align:center}
 /* ===== Safari iPhone: penuh skrin, bunga tak terpotong, menu lutsinar ===== */
 html,body,.th-satin body{background:#f9f9f8!important}
 #main.pager #cover::after{mix-blend-mode:multiply}
@@ -2216,7 +2239,7 @@ route();
   let low=null;
   /* text sits centred on the screen (between the top and the menu), as close to that as the flowers allow;
      Salam and RSVP may also grow a little when there is room */
-  const kMax=/^(salam|rsvp)$/.test(pg.id)?1.12:1,tc=(()=>{let tf=ymin;const r=F[0];if(r){const f=r.f;for(let j=f.r-1;j>=0;j--){const y=r.y+(j+1)/f.r*r.h;if(y>S.height*.6)continue;let hit=false;for(let i=0;i<f.c;i++){const x=r.x+(i+.5)/f.c*r.w;if(x<S.width*.25||x>S.width*.75)continue;if(f.b[j*f.c+i]){hit=true;break}}if(hit){tf=Math.max(ymin,y);break}}}
+  const kMax=/^(salam|rsvp|penutup)$/.test(pg.id)?1.3:1,tc=(()=>{let tf=ymin;const r=F[0];if(r){const f=r.f;for(let j=f.r-1;j>=0;j--){const y=r.y+(j+1)/f.r*r.h;if(y>S.height*.6)continue;let hit=false;for(let i=0;i<f.c;i++){const x=r.x+(i+.5)/f.c*r.w;if(x<S.width*.25||x>S.width*.75)continue;if(f.b[j*f.c+i]){hit=true;break}}if(hit){tf=Math.max(ymin,y);break}}}
    /* halfway between "centre of the screen" and "centre of the white space under the top flowers" */
    return((ymin+ymax)/2+(tf+ymax)/2)/2})();
   for(let k=kMax;k>=.6&&!best;k-=.02){const lo=ymin-(oy+(top-oy)*k),hi=ymax-(oy+(bot-oy)*k);if(lo>hi)continue;
