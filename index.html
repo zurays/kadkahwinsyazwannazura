@@ -754,7 +754,7 @@ body.adm-on .modal-bg.ci-plan-modal .modal,.modal-bg.ci-plan-modal .modal{max-wi
 /* ===== popup Hubungi & Nota (cantik) ===== */
 .th-satin .modal-bg .modal.p2{position:relative;max-width:360px!important;padding:44px 26px 24px!important;border-radius:24px!important;text-align:center;overflow:visible!important;border:0!important;box-shadow:0 24px 60px rgba(0,0,0,.18)!important;background:#fff!important}
 .th-satin .modal.p2::before{content:"";position:absolute;inset:8px;border:1px solid rgba(29,29,34,.10);border-radius:18px;pointer-events:none}
-.th-satin .modal.p2 .p2-fl{position:absolute;left:50%;top:-34px;width:68px;height:68px;transform:translateX(-50%) rotate(-8deg);filter:drop-shadow(0 6px 10px rgba(90,40,60,.18))}
+.th-satin .modal.p2 .p2-fl{position:absolute;left:50%;top:-42px;width:84px;height:84px;object-fit:contain;transform:translateX(-50%) rotate(-8deg);filter:drop-shadow(0 6px 10px rgba(90,40,60,.18))}
 .th-satin .modal.p2 .p2-x{position:absolute;right:16px;top:14px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(29,29,34,.06);color:#1d1d22!important;font:300 20px/30px system-ui;cursor:pointer;padding:0}
 .th-satin .modal.p2 .p2-ey{margin:0;font:italic 500 14px 'Cormorant Garamond',Georgia,serif!important;color:#8a8a92!important;letter-spacing:.02em}
 .th-satin .modal.p2 .p2-h{margin:2px 0 0!important;font:600 23px/1.2 'Cormorant Garamond',Georgia,serif!important;letter-spacing:.14em!important;text-transform:uppercase;color:#1d1d22!important}
@@ -922,9 +922,9 @@ html:not(.desk) #main.pager .col>section.deco::after,html:not(.desk) #main.pager
 /* doa page: more room under the bismillah */
 html:not(.desk) #penutup .bism{margin-bottom:5cqw!important}
 /* phone cover: even spacing between Walimatulurus, monogram, names, date and verse */
-html.th-satin:not(.desk) .cv2-mono{margin:-.4cqw auto 5cqw!important}
-html.th-satin:not(.desk) .cv2-date{margin-top:4.8cqw!important}
-html.th-satin:not(.desk) .cv2-q{margin-top:3.6cqw!important}
+html.th-satin:not(.desk) .cv2-mono{margin:1.6cqw auto 6.4cqw!important}
+html.th-satin:not(.desk) .cv2-date{margin-top:6cqw!important}
+html.th-satin:not(.desk) .cv2-q{margin-top:5cqw!important}
 
 /* phone RSVP: tighter spacing inside the form, so the whole page can be shown bigger between the flowers */
 html.th-satin:not(.desk) #rsvp #rf{gap:8px!important}
@@ -953,7 +953,14 @@ html:not(.desk) #salam #hostS span{display:inline;font-style:italic}
 html:not(.desk) #main.pager #salam .kp{line-height:1.5!important}
 
 /* hashtag under the verse on the cover (phone + web) */
-.cv2-tag{margin:3.7cqw 0 0;font:500 3.2cqw/1 'Montserrat',sans-serif;letter-spacing:.04em;margin-right:-.04em;color:#1d1d22}
+.cv2-tag{margin:5.4cqw 0 0;font:500 3.2cqw/1 'Montserrat',sans-serif;letter-spacing:.04em;margin-right:-.04em;color:#1d1d22}
+
+/* phone RSVP: bigger text inside the form (the boxes keep their width) */
+html.th-satin:not(.desk) #rsvp #rf .pill{font-size:13px!important;white-space:nowrap;padding-left:4px!important;padding-right:4px!important}
+html.th-satin:not(.desk) #rsvp #rf label,html.th-satin:not(.desk) #rsvp #rf p{font-size:13.2px!important}
+html.th-satin:not(.desk) #rsvp #rf #sb{font-size:14.5px!important}
+html.th-satin:not(.desk) #rsvp #rf .inp{font-size:17px!important}
+html.th-satin:not(.desk) #rsvp #rsvpSub{font-size:15px!important}
 /* ===== Safari iPhone: penuh skrin, bunga tak terpotong, menu lutsinar ===== */
 html,body,.th-satin body{background:#f9f9f8!important}
 #main.pager #cover::after{mix-blend-mode:multiply}
@@ -2187,8 +2194,8 @@ function calModal(){
   ["pin","Lokasi",()=>{const t=[...$$("#tarikh .t-b")].find(x=>/ALAMAT/i.test(x.textContent));goTo(t||$("#tarikh"),"center")}],
   ["tel","Hubungi",()=>{const IC_T='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.8 2z"/></svg>',IC_W='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>';
    const rows=contactList().map(c=>`<div class="p2-ct"><div class="p2-who"><b>${esc(c[0])}</b><span>${esc(ctFmt(c[1]))}</span></div><div class="p2-act"><a class="p2-ic" href="tel:+${c[1]}" aria-label="Panggil ${esc(c[0])}">${IC_T}</a><a class="p2-ic wa" href="https://wa.me/${c[1]}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(c[0])}">${IC_W}</a></div></div>`).join("");
-   const m=modal(`<button class="p2-x" id="cl" aria-label="Tutup">×</button><img class="p2-fl" src="bunga2.webp" alt=""><h2 class="p2-h">Hubungi Kami</h2><span class="p2-rule"></span><p class="p2-sub">Untuk sebarang pertanyaan, sila hubungi</p><div class="p2-list">${rows}</div>`);m.querySelector(".modal").classList.add("p2");closer(m)}],
-  ["note","Nota",()=>{const m=modal(`<img class="p2-fl" src="bunga1.webp" alt=""><h2 class="p2-h">${esc(CFG.note.title)}</h2><span class="p2-rule"></span><p class="p2-txt">${esc(CFG.note.text)}</p><button class="p2-btn" id="cl">Baik, terima kasih</button>`);m.querySelector(".modal").classList.add("p2");closer(m)}]];
+   const m=modal(`<button class="p2-x" id="cl" aria-label="Tutup">×</button><img class="p2-fl" src="rama1.webp" alt=""><h2 class="p2-h">Hubungi Kami</h2><span class="p2-rule"></span><p class="p2-sub">Untuk sebarang pertanyaan, sila hubungi</p><div class="p2-list">${rows}</div>`);m.querySelector(".modal").classList.add("p2");closer(m)}],
+  ["note","Nota",()=>{const m=modal(`<img class="p2-fl" src="rama1.webp" alt=""><h2 class="p2-h">${esc(CFG.note.title)}</h2><span class="p2-rule"></span><p class="p2-txt">${esc(CFG.note.text)}</p><button class="p2-btn" id="cl">Baik, terima kasih</button>`);m.querySelector(".modal").classList.add("p2");closer(m)}]];
  $("#nav").innerHTML=items.map(([k,l],i)=>`<button data-i="${i}" aria-label="${l}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg><span>${l}</span></button>`).join("");
  $$("#nav button").forEach(b=>b.onclick=items[b.dataset.i][2]);
  const fit=()=>{const c=$("#salam");const n=$("#nav");if(c&&n&&c.offsetWidth)n.style.maxWidth=c.offsetWidth+"px"};fit();addEventListener("resize",fit);setTimeout(fit,800)})();
