@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f9f9f8">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="dns-prefetch" href="https://script.googleusercontent.com">
 <script>(function(){try{var u=navigator.userAgent,ios=/iP(hone|od|ad)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|Instagram|Line\/|WhatsApp|Telegram|CriOS|FxiOS|EdgiOS|GSA\//.test(u);if(ios&&!inapp&&!navigator.standalone)document.documentElement.classList.add("ios-sf")}catch(e){}})()</script>
 <script>(function(){function f(){var d=innerWidth>=900&&innerWidth/innerHeight>=1.15;document.documentElement.classList.toggle("desk",d)}f();addEventListener("resize",f)})()</script>
 
@@ -921,7 +922,7 @@ html:not(.desk) #main.pager .col>section.deco::after,html:not(.desk) #main.pager
 /* doa page: more room under the bismillah */
 html:not(.desk) #penutup .bism{margin-bottom:5cqw!important}
 /* phone cover: even spacing between Walimatulurus, monogram, names, date and verse */
-html.th-satin:not(.desk) .cv2-mono{margin:.8cqw auto 5cqw!important}
+html.th-satin:not(.desk) .cv2-mono{margin:-.4cqw auto 5cqw!important}
 html.th-satin:not(.desk) .cv2-date{margin-top:4.8cqw!important}
 html.th-satin:not(.desk) .cv2-q{margin-top:3.6cqw!important}
 
@@ -946,10 +947,13 @@ html:not(.desk) #main.pager #penutup .foot{position:absolute!important;left:0;ri
 html:not(.desk) #salam .par{display:none!important}
 html:not(.desk) #salam .amp{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:500;color:#7a2340;letter-spacing:0;text-transform:none;font-size:1.15em}
 html:not(.desk) #salam .lbl{display:block;margin-bottom:1.2cqw;font:italic 500 3.3cqw/1.3 'Cormorant Garamond',Georgia,serif;color:#5d4a8c;text-transform:none;letter-spacing:.01em}
-html:not(.desk) #salam #hostS{display:block;font-size:0!important;width:8cqw;height:1px;margin:3.5cqw auto!important;background:linear-gradient(90deg,#5d4a8c,#7a2340,#4d6896);opacity:.5}
+html:not(.desk) #salam #hostS{display:block;margin:2.6cqw auto!important;font-size:3.9cqw!important;line-height:1.2!important;color:#5d4a8c;opacity:1}
 html:not(.desk) #salam #hostS[hidden]{display:none!important}
-html:not(.desk) #salam #hostS span{display:none}
+html:not(.desk) #salam #hostS span{display:inline;font-style:italic}
 html:not(.desk) #main.pager #salam .kp{line-height:1.5!important}
+
+/* hashtag under the verse on the cover (phone + web) */
+.cv2-tag{margin:3.7cqw 0 0;font:500 3.2cqw/1 'Montserrat',sans-serif;letter-spacing:.04em;margin-right:-.04em;color:#1d1d22}
 /* ===== Safari iPhone: penuh skrin, bunga tak terpotong, menu lutsinar ===== */
 html,body,.th-satin body{background:#f9f9f8!important}
 #main.pager #cover::after{mix-blend-mode:multiply}
@@ -1000,6 +1004,7 @@ function openFallback(){try{var i=document.getElementById("intro"),m=document.ge
    <p class="cv2-nm rv"><img src="w-syazwan.png" alt="Syazwan"><img class="d" src="nama-dan.png" alt="&amp;"><img src="w-nazura.png" alt="Nazura"></p>
    <p class="cv2-date rv" id="cv2Date">AHAD | 29 OGOS 2027</p>
    <p class="cv2-q rv"><span style="white-space:nowrap">“Dan Dia menciptakan pasangan untukmu agar kamu</span><br><span style="white-space:nowrap">menemukan ketenangan dan kasih sayang antara kamu”</span><br>(Ar-Rum 30:21)</p>
+   <p class="cv2-tag rv">#SyazWantsNazura</p>
   </div>
   <h2 class="sr-only">Walimatulurus Syazwan &amp; Nazura. Ahad, 29 Ogos 2027. Dan Dia menciptakan pasangan untukmu agar kamu menemukan ketenangan dan kasih sayang antara kamu, Surah Ar-Rum 30:21</h2>
  </section>
@@ -1141,7 +1146,13 @@ async function remotePost(action,data,tries=2){let r,txt;
 async function remoteGet(q){const r=await fetch(GOOGLE_SCRIPT_URL+"?"+q);return r.json()}
 const guestsFromSheet=a=>normalize((a||[]).map(r=>({id:String(r.name).trim().toLowerCase(),name:String(r.name??"").trim(),pax:r.pax,status:fromRsvp(r.rsvp),table:r.table,side:sideOf(r.side),max:r.max,cat:r.cat,arrived:r.checkin?Date.parse(r.checkin):null,submittedAt:r.submitted?Date.parse(r.submitted):0,sent:r.sent?Date.parse(r.sent)||1:0,under:r.under||""})));
 const wishesFromSheet=a=>(a||[]).map(w=>({name:w.name,text:w.text,at:w.time?Date.parse(w.time):0,time:w.time||"",hidden:!!w.hidden}));
-async function loadAdmin(){if(!REMOTE()){loadLocal();return}const j=await remoteGet("action=list&key="+encodeURIComponent(CFG.adminPassword));if(!j.ok)throw new Error(j.error||"Tidak dibenarkan");window.__sv=+j.version||0;if(j.layout!==undefined&&Date.now()-(window.__lyDirty||0)>8000&&!window.__dragging&&!window.__lyEdit){window.__layoutRaw=j.layout;layout=null}if(!SAVEQ.busy&&!SAVEQ.list.length&&Date.now()-SAVEQ.changed>3000)guests=guestsFromSheet(j.guests);wishes=wishesFromSheet(j.wishes)}
+function warmAdmin(){if(!REMOTE()||guests.length)return false;try{const c=JSON.parse(localStorage.getItem("wed_adm_cache")||"null");if(!c||!Array.isArray(c.g))return false;
+ guests=guestsFromSheet(c.g);wishes=wishesFromSheet(c.w);if(c.l!==undefined&&window.__layoutRaw===undefined){window.__layoutRaw=c.l;layout=null}return true}catch(e){return false}}
+/* the first load reuses a request started while the password screen was showing */
+function firstLoad(){const p=window.__admPre;window.__admPre=null;return p&&Date.now()-p.t<30000?p.p:loadAdmin()}
+async function loadAdmin(){if(!REMOTE()){loadLocal();return}const j=await remoteGet("action=list&key="+encodeURIComponent(CFG.adminPassword));if(!j.ok)throw new Error(j.error||"Tidak dibenarkan");try{localStorage.setItem("wed_adm_cache",JSON.stringify({t:Date.now(),g:j.guests,w:j.wishes,l:j.layout}))}catch(e){}window.__sv=+j.version||0;if(j.layout!==undefined&&Date.now()-(window.__lyDirty||0)>8000&&!window.__dragging&&!window.__lyEdit){window.__layoutRaw=j.layout;layout=null}if(!SAVEQ.busy&&!SAVEQ.list.length&&Date.now()-SAVEQ.changed>3000)guests=guestsFromSheet(j.guests);wishes=wishesFromSheet(j.wishes);
+ /* check-ins made on this device that the Sheet has not shown yet stay ticked (another device's refresh can't untick them) */
+ try{const P=window.__ciPend||{},now=Date.now();for(const k in P){const g=guests.find(x=>same(x.name,k));if(g&&g.arrived){delete P[k];continue}if(now-P[k]>90000){delete P[k];continue}if(g)g.arrived=P[k]}}catch(e){}}
 async function loadPublic(){if(!REMOTE()){loadLocal();return}const j=await remoteGet("action=wishes");if(j.ok){if(!SAVEQ.busy&&!SAVEQ.list.length&&Date.now()-SAVEQ.changed>3000)wishes=wishesFromSheet(j.wishes);if(Array.isArray(j.contacts)&&j.contacts.length)window.__contacts=j.contacts;if(typeof j.rsvpBy==="string")window.__rsvpBy=j.rsvpBy;if(j.event&&typeof j.event==="object"){window.__event=j.event;try{localStorage.setItem("wed_event",JSON.stringify(j.event))}catch(e){}try{window.__songSync&&window.__songSync()}catch(e){}}try{applyEvent()}catch(e){}try{rsvpApply()}catch(e){}}}
 async function getMine(n){if(!n)return null;if(!REMOTE())return guests.find(x=>same(x.name,n))||null;
  try{const j=await remoteGet("action=status&name="+encodeURIComponent(n));if(j.ok&&j.found)return{name:n,status:fromRsvp(j.rsvp),pax:+j.pax||1,max:+j.max||0,side:sideOf(j.side)}}catch(e){}return null}
@@ -1185,16 +1196,21 @@ function saveChip(){let c=document.getElementById("svchip");if(!document.body.cl
  if(!c){c=document.createElement("div");c.id="svchip";document.body.appendChild(c)}
  const n=SAVEQ.list.length;c.className=n?"busy":"ok";c.textContent=n?admTr("Saving…")+(n>1?" ("+n+")":""):admTr("✓ All changes saved");
  clearTimeout(c._t);if(!n)c._t=setTimeout(()=>{c.classList.add("hide")},1800)}
-async function runQueue(){if(SAVEQ.busy)return;SAVEQ.busy=true;
- while(SAVEQ.list.length){const job=SAVEQ.list[0];saveChip();
-  try{const r=await remotePost(job.action,job.payload);if(!r.ok&&r.error!=="already")throw new Error(r.error||"Server error")}
-  catch(err){SAVEQ.list=[];SAVEQ.busy=false;SAVEQ.changed=0;toast("Error: "+admTr("Could not save")+" — "+err.message);
-   try{await loadAdmin();if(typeof refresh==="function")refresh()}catch(e){}saveChip();return}
-  SAVEQ.list.shift();SAVEQ.changed=Date.now()}
- SAVEQ.busy=false;saveChip()}
+/* Saving to Google Sheet: up to 3 changes go at the same time (different guests), changes to the same guest stay in order */
+const QPAR=3;let qIn=0;
+const jobKeys=j=>{const d=j.payload||{};if(j.action==="sent")return (d.names||[d.name]).map(x=>String(x||"").toLowerCase());const k=[String(d.name||"").toLowerCase()];if(d.oldName)k.push(String(d.oldName).toLowerCase());if(d.under)k.push(String(d.under).toLowerCase());return k};
+const clash=(a,b)=>{const B=jobKeys(b);return jobKeys(a).some(k=>B.includes(k))};
+function runQueue(){
+ while(qIn<QPAR){const idx=SAVEQ.list.findIndex((jb,i)=>!jb.started&&!SAVEQ.list.slice(0,i).some(o=>clash(o,jb)));if(idx<0)break;
+  const job=SAVEQ.list[idx];job.started=true;qIn++;SAVEQ.busy=true;saveChip();
+  remotePost(job.action,job.payload).then(r=>{if(!r.ok&&r.error!=="already")throw new Error(r.error||"Server error");const k=SAVEQ.list.indexOf(job);if(k>=0)SAVEQ.list.splice(k,1);SAVEQ.changed=Date.now()},
+   err=>{SAVEQ.list=[];SAVEQ.changed=0;toast("Error: "+admTr("Could not save")+" — "+err.message);loadAdmin().then(()=>{if(typeof refresh==="function")refresh()}).catch(()=>{})})
+   .finally(()=>{qIn--;SAVEQ.busy=qIn>0;saveChip();runQueue()})}
+ if(!qIn){SAVEQ.busy=false;saveChip()}}
 async function act(action,d){
  if(!REMOTE())return applyLocal(action,d,{});
  if(OPTIMISTIC.has(action)){const r0=applyLocal(action,d,{});if(r0&&r0.ok===false)throw new Error(r0.error||"Guest not found");
+  if(action==="table"){const k=SAVEQ.list.findIndex(jb=>!jb.started&&jb.action==="table"&&same(jb.payload.name,d.name));if(k>=0)SAVEQ.list.splice(k,1)}
   SAVEQ.list.push({action,payload:{...d,rsvp:d.rsvp!==undefined?d.rsvp:toRsvp(d.status),pihak:d.side!==undefined?(SIDE[d.side]||""):undefined,kategori:d.cat}});SAVEQ.changed=Date.now();saveChip();runQueue();return r0}
  const r=await remotePost(action,{...d,rsvp:d.rsvp!==undefined?d.rsvp:toRsvp(d.status),pihak:d.side!==undefined?(SIDE[d.side]||""):undefined,kategori:d.cat});
  if(r.error==="already"){const g=guests.find(x=>same(x.name,d.name));if(g&&r.time)g.arrived=Date.parse(r.time);return r}
@@ -1268,7 +1284,7 @@ let opened=false,cdT;
 function route(){const h=location.hash.slice(1);document.body.classList.toggle("adm-on",h==="admin"||h.startsWith("admin/")||h==="checkin");clearInterval(cdT);clearInterval(pollT);scrollTo(0,0);
  /* Admin shows the desktop layout on every device: phones render it at desktop width (pinch to zoom) */
  {const vp=document.querySelector('meta[name=viewport]'),adm=h==="admin"||h.startsWith("admin/")||h==="checkin",want=adm&&Math.min(screen.width,screen.height)<480?"width=480, viewport-fit=cover":"width=device-width, initial-scale=1, viewport-fit=cover";if(vp&&vp.content!==want)vp.content=want}
- if(h==="admin"||h.startsWith("admin/")||h==="checkin"){$("#intro").style.display="none";$("#main").classList.remove("show");$("#mus").style.display="none";music(false);document.body.classList.remove("lock");const t=$("#tool");t.style.display="block";gate(h==="checkin"?checkin:admin);return}
+ if(h==="admin"||h.startsWith("admin/")||h==="checkin"){$("#intro").style.display="none";$("#main").classList.remove("show");$("#mus").style.display="none";music(false);document.body.classList.remove("lock");const t=$("#tool");t.style.display="block";if(REMOTE()&&!window.__admPre&&!guests.length){const pp=loadAdmin();pp.catch(()=>{});window.__admPre={t:Date.now(),p:pp}}gate(h==="checkin"?checkin:admin);return}
  $("#tool").style.display="none";invite()}
 addEventListener("hashchange",route);
 const intro=$("#intro");let busy=false;
@@ -1366,6 +1382,8 @@ function groupPick(U){const kat=U.get("kat"),pihak=U.get("pihak")||"";
 function hostSide(sd){
  /* bride's guests: the bride's name comes first, then the groom */
  const nL=$("#nmL"),pL=$("#parL"),nD=$("#nmD"),nP=$("#nmP"),pP=$("#parP");
+ try{const cn=document.querySelector("#cover .cv2-nm");if(cn){const im=[...cn.querySelectorAll("img")],s1=im.find(x=>/w-syazwan/.test(x.getAttribute("src"))),n1=im.find(x=>/w-nazura/.test(x.getAttribute("src"))),d1=im.find(x=>x.classList.contains("d"));
+  if(s1&&n1&&d1)(sd==="P"?[n1,d1,s1]:[s1,d1,n1]).forEach(x=>cn.appendChild(x))}}catch(e){}
  if(nL&&pL&&nD&&nP&&pP){const par=nL.parentNode,bf=sd==="P";(bf?[nP,pP,nD,nL,pL]:[nL,pL,nD,nP,pP]).forEach(x=>par.appendChild(x));(bf?nP:nL).style.marginTop="4cqw";(bf?nL:nP).style.marginTop="2cqw"}
  const L=$("#hostL"),S=$("#hostS"),P=$("#hostP");if(!L||!S||!P)return;
  L.hidden=sd==="P";P.hidden=sd==="L";S.hidden=sd==="L"||sd==="P";P.style.marginTop=sd==="P"?"5cqw":""}
@@ -1395,7 +1413,10 @@ function form(n,g,grp){
   if(!name){$("#er").textContent="Sila isi nama anda.";return}
   if(!side){$("#er").textContent="Sila pilih tetamu dari pihak pengantin lelaki atau perempuan.";return}
   const b=$("#sb");b.disabled=true;b.textContent="Menghantar…";
-  try{const rr=await act("rsvp",{name,pax,status:st,side});if(rr&&rr.ok===false&&rr.error==="already"){b.disabled=false;b.textContent="Hantar";getMine(name).then(g=>thanks(g||{name,status:st,pax,side},grp,true)).catch(()=>thanks({name,status:st,pax,side},grp,true));return}const wish=$("#wt").value.trim();if(wish){await act("wish",{name,text:wish});wall()}thanks({name,status:st,pax:pax||1,side,max:lim},grp);drawStats();toast("✓ RSVP anda berjaya dihantar. Terima kasih!")}
+  try{const wish=$("#wt").value.trim();const rp=act("rsvp",{name,pax,status:st,side});
+   const rr=await rp;if(rr&&rr.ok===false&&rr.error==="already"){b.disabled=false;b.textContent="Hantar";getMine(name).then(g=>thanks(g||{name,status:st,pax,side},grp,true)).catch(()=>thanks({name,status:st,pax,side},grp,true));return}
+   thanks({name,status:st,pax:pax||1,side,max:lim},grp);toast("✓ RSVP anda berjaya dihantar. Terima kasih!");drawStats();
+   if(wish){const sendWish=(n)=>act("wish",{name,text:wish}).then(()=>{try{wall()}catch(e){}}).catch(()=>{if(n>0)setTimeout(()=>sendWish(n-1),2500)});sendWish(2)}}
   catch(err){b.disabled=false;b.textContent="Hantar";
    if(/already|telah mengesahkan/i.test(err.message||"")){getMine(name).then(g=>thanks(g||{name,status:st,pax,side},grp,true)).catch(()=>thanks({name,status:st,pax,side},grp,true));return}
    $("#er").textContent=/tamat/i.test(err.message||"")?err.message:"Gagal menghantar. Semak sambungan internet dan cuba lagi."}}}
@@ -1517,7 +1538,7 @@ function printCard(mode){const base=location.href.split(/[?#]/)[0].replace(/[^/]
 .mono{width:26cqw;height:35cqw;margin:3.5cqw auto 1.2cqw;background:#1d1d22;-webkit-mask:url("initial-hd.png") center/contain no-repeat;mask:url("initial-hd.png") center/contain no-repeat}
 .wn{display:flex;align-items:flex-end;justify-content:center;gap:1.2cqw}.wn img{height:12cqw;width:auto;filter:brightness(0)}.wn img.d{height:6.4cqw;margin-bottom:1.8cqw}
 .dt{font:600 4cqw/1.3 'Montserrat',sans-serif;letter-spacing:.06em;margin-top:2.6cqw}
-.rl{width:18cqw;height:1px;margin:2.6cqw auto 0;background:linear-gradient(90deg,transparent,#1d1d22,transparent);opacity:.4}
+.rl{width:18cqw;height:1px;margin:2.6cqw auto 0;background:linear-gradient(90deg,transparent,#1d1d22,transparent);opacity:.4}.tg{font:500 2.9cqw/1 'Montserrat',sans-serif;letter-spacing:.04em;margin:2.4cqw -.04em 0 0;color:#1d1d22}
 .back{background:#fff url("a6-belakang.jpg") center/cover no-repeat}
 .back::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 52% 44% at 50% 54%,rgba(255,255,255,.92) 55%,rgba(255,255,255,0) 100%)}
 .back .in{position:absolute;left:12cqw;right:12cqw;top:18cqw;bottom:14cqw;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -1537,8 +1558,8 @@ function printCard(mode){const base=location.href.split(/[?#]/)[0].replace(/[^/]
 @media screen{body{padding:60px 0 30px;display:flex;flex-direction:column;align-items:center;gap:14px;background:#888}}@media print{.bar{display:none}}</style></head><body>
 <div class="bar"><span>A6 · 105 × 148 mm · margins: none</span><button onclick="print()">Print / Save as PDF</button></div>
 <section class="page front"><div class="in"><p class="cap">WALIMATULURUS</p><span class="mono"></span>
-<p class="wn"><img src="w-syazwan.png" alt=""><img class="d" src="nama-dan.png" alt=""><img src="w-nazura.png" alt=""></p>
-<p class="dt">${esc(evDayUp())}</p><span class="rl"></span></div></section>
+<p class="wn">${mode==="P"?'<img src="w-nazura.png" alt=""><img class="d" src="nama-dan.png" alt=""><img src="w-syazwan.png" alt="">':'<img src="w-syazwan.png" alt=""><img class="d" src="nama-dan.png" alt=""><img src="w-nazura.png" alt="">'}</p>
+<p class="dt">${esc(evDayUp())}</p><span class="rl"></span><p class="tg">#SyazWantsNazura</p></div></section>
 <section class="page back"><div class="in">
 <img class="bism" src="bismillah5.png" alt=""><p class="it">Assalamualaikum &amp; Salam Sejahtera<br>Dengan penuh kesyukuran ke hadrat Ilahi, kami</p><div class="gap"></div>
 ${parents}<div class="gap"></div>
@@ -1722,7 +1743,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
  for(const g of M){try{await act("update",{oldName:g.name,name:g.name,pax:g.max,status:g.status,side:g.side||"",cat:nv})}catch(err){toast("Error: "+err.message)}}
  document.querySelectorAll(".cat-s").forEach(x=>{const v=x.value===old?nv:x.value;const xs=(x.closest("form")&&x.closest("form").querySelector("[name=sd]"))?x.closest("form").querySelector("[name=sd]").value:(x.dataset.sd||"");x.innerHTML=catOpts(xs,v);x.value=v});
  toast(`Category renamed to "${nv}"`+(M.length?` · ${M.length} guest(s) updated`:""));if(typeof refresh==="function")refresh()});
-function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="perempuan"?"P":"";let showEmpty=false,sel=null;
+function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="perempuan"?"P":"";let showEmpty=false,sel=null;warmAdmin();
  const nav=`<nav class="ad-tabbar" aria-label="Sections">${TABS.map(([k,l],i)=>`<a href="#admin${k==="ringkasan"?"":"/"+k}" class="${k===tab?"on":""}"><span>${i+1}</span>${l}</a>`).join("")}</nav>`;
  const sideTitle=SD==="L"?"Groom's":"Bride's";
  const toolsHTML=withSide=>`<div class="ad-card ad-tools">
@@ -1902,7 +1923,7 @@ function admin(){const T=$("#tool"),tab=tabNow(),SD=tab==="lelaki"?"L":tab==="pe
  const draw=tab==="meja"?drawMeja:tab==="tetapan"?drawSet:drawGuests;
  const ROOT=T.firstElementChild,live=()=>ROOT.isConnected;
  refresh=()=>{if(live())draw()};draw();
- loadAdmin().then(refresh).catch(err=>{if(live())toast("Could not load data: "+err.message)});
+ firstLoad().then(refresh).catch(err=>{if(live())loadAdmin().then(refresh).catch(e2=>{if(live())toast("Could not load data: "+e2.message)})});
  startPoll(()=>{if(busyFocus())return;if(!live())return;loadAdmin().then(refresh).catch(()=>{})},15000);
  $(".ad-out").onclick=()=>{try{sessionStorage.removeItem("wed_admin")}catch(e){delete mem.adm}location.hash="#admin";route()};
 
@@ -2111,7 +2132,7 @@ function planModal(tbl,who){const L=getLayout(),W=+L.W||40,H=+L.H||25,z=40/W,nor
   <div style="margin-top:1rem;text-align:right"><button class="btn" id="pcx">Close</button></div>`);
  m.classList.add("ci-plan-modal");$("#pcx",m).onclick=()=>m.remove();
  const h=$(".ci-hit",m);if(h)setTimeout(()=>h.scrollIntoView({block:"center",inline:"center",behavior:"smooth"}),150)}
-function checkin(){let q="";const T=$("#tool");
+function checkin(){let q="";const T=$("#tool");warmAdmin();
  T.innerHTML=`<div class="ad ad-cip">`+adHead("checkin")+`<div style="max-width:640px;margin:1rem auto 0"><div id="st" class="pc mb-4 flex justify-around text-center"></div>
   <div class="ci-top"><input class="inp" id="s" style="font-size:1.25rem;padding:.9rem" placeholder="Type guest name…" autocomplete="off" aria-label="Search name"><button type="button" class="btn ghost" id="ciplan">🗺 Floor plan</button></div><div id="res" class="grid gap-3 mt-4"></div></div></div>`;
  if($(".ad-out"))$(".ad-out").onclick=()=>{try{sessionStorage.removeItem("wed_admin")}catch(e){delete mem.adm}route()};
@@ -2127,14 +2148,21 @@ function checkin(){let q="";const T=$("#tool");
   $$("#res [data-id]").forEach(c=>{const g=guests.find(x=>x.id===c.dataset.id);if(!g)return;const wb=$(".ci-where",c);if(wb)wb.onclick=()=>planModal(g.table,g.name);const btn=$(".ci",c);btn.onclick=async()=>{
    if(g.arrived){warn(c,g.arrived);return}
    btn.disabled=true;
-   try{const r=await act("checkin",{name:g.name});draw();
-    if(r&&r.error==="already"){const c2=$(`#res [data-id="${CSS.escape(g.id)}"]`);if(c2)warn(c2,g.arrived)}else toast(g.name+" checked in")}
-   catch(err){btn.disabled=false;toast("Error: "+err.message)}}})}
+   if(!REMOTE()){try{const r=await act("checkin",{name:g.name});draw();if(r&&r.error==="already"){const c2=$(`#res [data-id="${CSS.escape(g.id)}"]`);if(c2)warn(c2,g.arrived)}else toast(g.name+" checked in")}catch(err){btn.disabled=false;toast("Error: "+err.message)}return}
+   /* shown as checked in straight away; Google Sheet confirms in the background */
+   const prev=g.arrived;g.arrived=Date.now();(window.__ciPend=window.__ciPend||{})[g.name]=g.arrived;SAVEQ.changed=Date.now();draw();toast(g.name+" checked in");
+   try{const r=await remotePost("checkin",{name:g.name,rsvp:toRsvp(undefined)});SAVEQ.changed=Date.now();
+    if(r&&r.error==="already"){if(r.time)g.arrived=Date.parse(r.time);draw();const c2=$(`#res [data-id="${CSS.escape(g.id)}"]`);if(c2)warn(c2,g.arrived)}
+    else if(!r||!r.ok)throw new Error((r&&r.error)||"Ralat pelayan");
+    else{if(r.time)g.arrived=Date.parse(r.time)||g.arrived;draw()}}
+   catch(err){try{delete window.__ciPend[g.name]}catch(e){}g.arrived=prev;SAVEQ.changed=Date.now();draw();toast("Error: "+err.message+" — not checked in, please try again")}}})}
  const ROOT=T.firstElementChild,live=()=>ROOT.isConnected;
  $("#ciplan").onclick=()=>planModal("");
  refresh=()=>{if(live())draw()};draw();$("#s").oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
- loadAdmin().then(refresh).catch(err=>{if(live())toast("Could not load data: "+err.message)});
- startPoll(()=>{if(busyFocus())return;if(!live())return;loadAdmin().then(refresh).catch(()=>{})},10000)}
+ firstLoad().then(refresh).catch(err=>{if(live())loadAdmin().then(refresh).catch(e2=>{if(live())toast("Could not load data: "+e2.message)})});
+ {const tick=()=>{if(document.hidden||!live())return;if(busyFocus())return;loadAdmin().then(refresh).catch(()=>{})};
+  setTimeout(()=>{if(live())startPoll(tick,6000)},Math.random()*3000);
+  if(!window.__ciVis){window.__ciVis=1;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&location.hash==="#checkin")loadAdmin().then(()=>{try{refresh()}catch(e){}}).catch(()=>{})})}}}
 
 /* ===== Save-the-date: Google Calendar (link) and Apple Calendar (majlis.ics, opens the iPhone/Mac "Add to Calendar" sheet) ===== */
 const icsDate=t=>new Date(t).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
@@ -2235,6 +2263,7 @@ route();
      for(let j=j0;j<=j1&&!hit;j++)for(let i=i0;i<=i1;i++)if(f.b[j*f.c+i]){hit=true;break}if(hit)break}if(hit){if(!cnt)return true;N++}}return cnt?N:false}
  let frProbe=null;
  function clearFr(pg){try{if(!pg||document.documentElement.classList.contains("desk"))return;
+  {const cc=pg.id==="cover"?pg.querySelector(".cv2"):pg.querySelector(":scope>.pfit");if(cc){const key=innerWidth+"x"+innerHeight+"|"+cc.offsetWidth+"x"+cc.offsetHeight+"|"+(document.fonts?document.fonts.status:"")+"|"+document.documentElement.className;if(cc.__frKey===key)return;cc.__frKey=key}}
   const c=pg.id==="cover"?pg.querySelector(".cv2"):pg.querySelector(":scope>.pfit");if(!c)return;
   const pT0=c.style.translate,pS0=c.style.scale,pTr=c.style.transition;c.style.transition="none";c.style.translate="";c.style.scale="";if(pg.id==="cover")c.style.transformOrigin="50% 0";
   const S=pg.getBoundingClientRect();if(S.width<50){c.style.translate=pT0;c.style.scale=pS0;c.style.transition=pTr;return}const F=frRects(pg,S);if(!F.length){c.style.translate=pT0;c.style.scale=pS0;c.style.transition=pTr;return}const B=frBoxes(c,S);if(!B.length){c.style.translate=pT0;c.style.scale=pS0;c.style.transition=pTr;return}
